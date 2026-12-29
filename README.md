@@ -1,4 +1,4 @@
-# Quality Voice Generator
+# Quality Voice Generator for Fallout 4
 
 ![Quality Voice Generator](docs/cover.jpg)
 
@@ -8,7 +8,7 @@ Pick a character, pick a line of the game with the mood you want, write what the
 
 It reads the voices straight from the game you have installed. You only point it to the game folder. Nothing is unpacked, nothing in the game is changed, and nothing leaves your PC.
 
-> **Still in development.** There is no public download yet.
+> **First version.** The finished download is on its way to Nexus Mods. Until then, you can [build it](docs/BUILDING.md).
 
 ![The window](docs/window.png)
 
@@ -43,7 +43,7 @@ The same model and engine can also run live, inside a game. With streaming, a ch
 |---|---|
 | **On a graphics card** | The line is made faster than it is spoken: 4.8 seconds of speech in **4.2 seconds** on a Radeon RX 6700 XT, with the game open |
 | **On a processor** | The first sound comes in **1.8 seconds** on a Core i5-13400F, instead of 6.6 to 9.0 |
-| **Already built** | The [AI Companion Framework](https://github.com/patodois/ai-companion-framework) does it for any game, and [Full AI Companions](https://github.com/patodois/fallout-4-full-ai-companions) uses it in Fallout 4. The code of both is there to build on |
+| **Already built** | Two projects of ours do it: *AI Companion Framework*, for any game, and *Full AI Companions*, for Fallout 4. Their code will be open too |
 | **In this program** | Not used. It makes files, so it waits for the whole line |
 
 Processor, following one game line:
