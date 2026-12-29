@@ -11,13 +11,13 @@ if "%~1"=="" goto all
 goto %~1
 :all
 :cli
-cl %FLAGS% /Fobuild\c\ /Febuild\VoiceLineMakerCli.exe src\cli.cpp %LIBS% || exit /b 1
+cl %FLAGS% /Fobuild\c\ /Febuild\QualityVoiceGeneratorCli.exe src\cli.cpp %LIBS% || exit /b 1
 if not "%~1"=="" goto done
 :tests
 cl %FLAGS% /Fobuild\t\ /Febuild\tests.exe src\tests.cpp %LIBS% || exit /b 1
 build\tests.exe || exit /b 1
 if not "%~1"=="" goto done
 :window
-cl %FLAGS% /Fobuild\w\ /Febuild\VoiceLineMaker.exe src\window.cpp %LIBS% comctl32.lib /link /SUBSYSTEM:WINDOWS /MANIFEST:EMBED "/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='amd64' publicKeyToken='6595b64144ccf1df' language='*'" || exit /b 1
+cl %FLAGS% /Fobuild\w\ /Febuild\QualityVoiceGenerator.exe src\window.cpp %LIBS% comctl32.lib /link /SUBSYSTEM:WINDOWS /MANIFEST:EMBED "/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='amd64' publicKeyToken='6595b64144ccf1df' language='*'" || exit /b 1
 :done
 echo BUILD OK

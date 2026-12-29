@@ -5,13 +5,13 @@ import hashlib, pathlib, subprocess, sys, zipfile
 
 APPROVED = "e8a2402b50341b12316f94e78afd8b69d38010c5d3ba3878d64ca8f9ea90a930"
 VERSION = "0.9.9"
-INSIDE = "Tools/VoiceLineMaker/"
+INSIDE = "Tools/QualityVoiceGenerator/"
 
 if len(sys.argv) not in (2, 4):
     raise SystemExit("usage: python build.py <output.zip> [<engine folder> <model.gguf>]")
 here = pathlib.Path(__file__).resolve().parent
 out = pathlib.Path(sys.argv[1])
-files = {here / "build" / n: n for n in ("VoiceLineMaker.exe", "VoiceLineMakerCli.exe")}
+files = {here / "build" / n: n for n in ("QualityVoiceGenerator.exe", "QualityVoiceGeneratorCli.exe")}
 for n in ("README.md", "AGENTS.md", "LICENSE", "get-voice.bat", "docs/MODELS.md", "docs/cover.jpg", "docs/window.png", "models/audio8-realistic/model.ini", "models/audio8-realistic/tips.txt"):
     files[here / n] = n
 if len(sys.argv) == 4:

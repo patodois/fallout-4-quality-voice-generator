@@ -1,4 +1,4 @@
-// VoiceLineMaker.exe: the window. Choose who speaks, a line of the game for the voice to follow, and write what to say.
+// QualityVoiceGenerator.exe: the window. Choose who speaks, a line of the game for the voice to follow, and write what to say.
 #include "maker.h"
 
 #include <commctrl.h>
@@ -837,7 +837,7 @@ int WINAPI wWinMain(HINSTANCE a_i, HINSTANCE, PWSTR, int)
 	WNDCLASSW c{};
 	c.lpfnWndProc = Window;
 	c.hInstance = a_i;
-	c.lpszClassName = L"VoiceLineMaker";
+	c.lpszClassName = L"QualityVoiceGenerator";
 	c.hCursor = LoadCursorW(nullptr, IDC_ARROW);
 	c.hIcon = Icon(GetSystemMetrics(SM_CXICON));
 	RegisterClassW(&c);

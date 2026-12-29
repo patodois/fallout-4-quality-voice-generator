@@ -1,6 +1,6 @@
-# Fallout 4 Voice Line Maker
+# Quality Voice Generator
 
-![Fallout 4 Voice Line Maker](docs/cover.jpg)
+![Quality Voice Generator](docs/cover.jpg)
 
 **Make new lines for your mod in the voice of a Fallout 4 character.**
 
@@ -26,7 +26,7 @@ There are two downloads, and you need only one:
 - **With voice** (about 1.5 GB): everything is inside.
 - **Without voice** (under 1 MB): run `get-voice.bat` once, from the program's folder. It downloads the engine and the model from their own pages and checks both. If you have the *Full AI Companions* mod with its voice, not even that: the program finds the files there.
 
-Install it with your mod manager and start it from there, as you do with BodySlide. The program is in `Data\Tools\VoiceLineMaker\VoiceLineMaker.exe`. You can also unzip it anywhere and open it: it does not need to be inside the game.
+Install it with your mod manager and start it from there, as you do with BodySlide. The program is in `Data\Tools\QualityVoiceGenerator\QualityVoiceGenerator.exe`. You can also unzip it anywhere and open it: it does not need to be inside the game.
 
 The first time, open **Setup** and choose the folder of Fallout 4, if the program has not found it already.
 
@@ -37,7 +37,7 @@ The first time, open **Setup** and choose the folder of Fallout 4, if the progra
 3. **What they say.** Write the new line. The counter shows the limit of the model: **220 characters**, the longest that came out whole in our tests. Split longer text in two.
 4. Choose your graphics card or the processor beside the button, and press **Make line**.
 
-The files go to `Documents\Fallout 4 Voice Line Maker`, one folder per character. You can change that in **Setup**.
+The files go to `Documents\Quality Voice Generator`, one folder per character. You can change that in **Setup**.
 
 ## How to get the emotion you want
 
@@ -87,11 +87,11 @@ No recording comes with this program, and it never sends any.
 
 ## For agents and scripts
 
-`VoiceLineMakerCli.exe` does everything the window does, answers in JSON and can make many lines at once. [AGENTS.md](AGENTS.md) has the installation without a mouse, the commands, and a map of the code.
+`QualityVoiceGeneratorCli.exe` does everything the window does, answers in JSON and can make many lines at once. [AGENTS.md](AGENTS.md) has the installation without a mouse, the commands, and a map of the code.
 
-    VoiceLineMakerCli.exe check
-    VoiceLineMakerCli.exe lines --character Piper --find "sorry" --limit 5
-    VoiceLineMakerCli.exe make --character Piper --line 00162CF3_1 --text "I walked into that vault, and nobody was there."
+    QualityVoiceGeneratorCli.exe check
+    QualityVoiceGeneratorCli.exe lines --character Piper --find "sorry" --limit 5
+    QualityVoiceGeneratorCli.exe make --character Piper --line 00162CF3_1 --text "I walked into that vault, and nobody was there."
 
 ## How it works
 

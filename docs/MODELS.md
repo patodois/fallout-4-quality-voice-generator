@@ -1,6 +1,6 @@
 # Voice models
 
-The program runs any voice model that [audio.cpp](https://github.com/0xShug0/audio.cpp) runs and that can copy a voice from a recording. Each one is a folder inside `models`. Once the folder is there, changing models is one choice in **Setup**, or `VoiceLineMakerCli.exe set --model <folder name>`.
+The program runs any voice model that [audio.cpp](https://github.com/0xShug0/audio.cpp) runs and that can copy a voice from a recording. Each one is a folder inside `models`. Once the folder is there, changing models is one choice in **Setup**, or `QualityVoiceGeneratorCli.exe set --model <folder name>`.
 
 ## The one that comes with it
 

@@ -4,18 +4,18 @@ This file has two parts: **using** the program without a mouse, and **changing**
 
 # Using it
 
-Everything goes through `VoiceLineMakerCli.exe`, in the same folder as the window. Results go to the normal output, one JSON object per line. Errors go to the error output, starting with `error:`.
+Everything goes through `QualityVoiceGeneratorCli.exe`, in the same folder as the window. Results go to the normal output, one JSON object per line. Errors go to the error output, starting with `error:`.
 
 Exit codes: `0` done, `1` it did not work, `2` the command is wrong, `3` something is not installed or not chosen.
 
 ## Installing
 
-1. **The program.** Unzip the download anywhere, or into `<game>\Data` to have it in `Tools\VoiceLineMaker`. From the source: `build.bat` (see `docs/BUILDING.md`), then copy `models`, `get-voice.bat` and the two programs of `build` to one folder.
+1. **The program.** Unzip the download anywhere, or into `<game>\Data` to have it in `Tools\QualityVoiceGenerator`. From the source: `build.bat` (see `docs/BUILDING.md`), then copy `models`, `get-voice.bat` and the two programs of `build` to one folder.
 2. **The voice**, only for the version without it: run `get-voice.bat` in that folder. It downloads 59 MB from GitHub and 1.4 GB from Hugging Face, checks the SHA-256 of both, and ends with `READY`. Ask the person first: it is a large download. If the files are already on the PC, put them in a `download` folder beside it, with their original names, and it uses those.
-3. **The game.** `VoiceLineMakerCli.exe set --game "C:\path\to\Fallout 4"`. Not needed when the program is inside the game's `Data`, or when Windows knows where the game is.
-4. **Check.** `VoiceLineMakerCli.exe check` answers `"ready":true` and exits with 0. If not, the error output says what is missing, and where it should be.
+3. **The game.** `QualityVoiceGeneratorCli.exe set --game "C:\path\to\Fallout 4"`. Not needed when the program is inside the game's `Data`, or when Windows knows where the game is.
+4. **Check.** `QualityVoiceGeneratorCli.exe check` answers `"ready":true` and exits with 0. If not, the error output says what is missing, and where it should be.
 
-To remove it, delete the folder and `Documents\Fallout 4 Voice Line Maker`. Look inside first: the lines that were made are there.
+To remove it, delete the folder and `Documents\Quality Voice Generator`. Look inside first: the lines that were made are there.
 
 ## Commands
 
@@ -32,9 +32,9 @@ To remove it, delete the folder and `Documents\Fallout 4 Voice Line Maker`. Look
 
 `make` and `batch` also take `--model`, `--run`, `--seed <number>` and `--replace`. Every command takes `--game`.
 
-    VoiceLineMakerCli.exe characters --find piper
-    VoiceLineMakerCli.exe lines --character NPCFPiper --find "sorry" --limit 10
-    VoiceLineMakerCli.exe make --character NPCFPiper --line 00162CF3_1 --text "Nobody was there." --out C:\work\piper.wav
+    QualityVoiceGeneratorCli.exe characters --find piper
+    QualityVoiceGeneratorCli.exe lines --character NPCFPiper --find "sorry" --limit 10
+    QualityVoiceGeneratorCli.exe make --character NPCFPiper --line 00162CF3_1 --text "Nobody was there." --out C:\work\piper.wav
 
 - **Use `batch` for more than one line.** The model is opened only once. On the processor, opening takes some 20 to 40 seconds, and each line three to five times its own length, more with three game lines.
 - `batch` checks every row before making the first line, so a mistake costs nothing.
@@ -53,7 +53,7 @@ It decides the emotion, so it matters more than the text. `models/<id>/tips.txt`
 
 ## Changing the model
 
-`VoiceLineMakerCli.exe set --model <id>`, with an `id` of `models`. To add one, follow `docs/MODELS.md`: a folder, a `model.ini`, and a limit that was **measured**, never copied from the page of the model.
+`QualityVoiceGeneratorCli.exe set --model <id>`, with an `id` of `models`. To add one, follow `docs/MODELS.md`: a folder, a `model.ini`, and a limit that was **measured**, never copied from the page of the model.
 
 ## Do not
 

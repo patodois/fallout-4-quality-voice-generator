@@ -8,7 +8,7 @@
 namespace maker
 {
 	namespace fs = std::filesystem;
-	inline constexpr const wchar_t* NAME = L"Fallout 4 Voice Line Maker";
+	inline constexpr const wchar_t* NAME = L"Quality Voice Generator";
 
 	inline fs::path Known(const KNOWNFOLDERID& a_id)
 	{
@@ -27,7 +27,7 @@ namespace maker
 		return fs::path(t).parent_path();
 	}
 	inline fs::path Personal() { return Known(FOLDERID_Documents) / NAME; }
-	inline fs::path Temporary() { return fs::temp_directory_path() / (L"VoiceLineMaker-" + std::to_wstring(GetCurrentProcessId())); }
+	inline fs::path Temporary() { return fs::temp_directory_path() / (L"QualityVoiceGenerator-" + std::to_wstring(GetCurrentProcessId())); }
 
 	// Other places where the engine and the model may be. Mod Organizer 2 keeps each download in a folder of its own, and only shows them together
 	// inside the game's Data. And the companion mod uses the same files: 1.4 GB that do not need to be downloaded again.
@@ -35,8 +35,8 @@ namespace maker
 	{
 		std::vector<fs::path> r{ Known(FOLDERID_Documents) / "My Games" / "Fallout4" / "FullAICompanions" / "engine" };
 		if (!a_game.empty()) {
-			r.push_back(a_game / "Data" / "Tools" / "VoiceLineMaker" / "engine");
-			r.push_back(a_game / "Data" / "Tools" / "VoiceLineMaker" / "models");
+			r.push_back(a_game / "Data" / "Tools" / "QualityVoiceGenerator" / "engine");
+			r.push_back(a_game / "Data" / "Tools" / "QualityVoiceGenerator" / "models");
 			r.push_back(a_game / "Data" / "F4SE" / "Plugins" / "FullAICompanions" / "framework" / "engine");
 		}
 		return r;
@@ -79,7 +79,7 @@ namespace maker
 			std::error_code ec;
 			fs::create_directories(Personal(), ec);
 			std::ofstream f(Personal() / "settings.ini", std::ios::binary | std::ios::trunc);
-			f << "; Fallout 4 Voice Line Maker\ngame = " << text::Utf8(game.wstring()) << "\nout = " << text::Utf8(out.wstring()) << "\nmodel = " << model << "\nrun = " << (gpu ? "gpu" : "cpu") << "\n";
+			f << "; Quality Voice Generator\ngame = " << text::Utf8(game.wstring()) << "\nout = " << text::Utf8(out.wstring()) << "\nmodel = " << model << "\nrun = " << (gpu ? "gpu" : "cpu") << "\n";
 			return static_cast<bool>(f);
 		}
 		// Installed as a mod, the program is inside the game's Data. If not, the game says where it is.

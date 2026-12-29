@@ -168,7 +168,7 @@ namespace engine
 	inline int Ask(int a_port, const wchar_t* a_verb, const wchar_t* a_path, const std::string& a_body, int a_wait, std::string& a_answer)
 	{
 		int code = 0;
-		const auto s = WinHttpOpen(L"VoiceLineMaker", WINHTTP_ACCESS_TYPE_NO_PROXY, nullptr, nullptr, 0);
+		const auto s = WinHttpOpen(L"QualityVoiceGenerator", WINHTTP_ACCESS_TYPE_NO_PROXY, nullptr, nullptr, 0);
 		WinHttpSetTimeouts(s, 3000, 3000, 30000, a_wait);
 		const auto c = WinHttpConnect(s, L"127.0.0.1", static_cast<INTERNET_PORT>(a_port), 0);
 		const auto r = c ? WinHttpOpenRequest(c, a_verb, a_path, nullptr, nullptr, nullptr, 0) : nullptr;

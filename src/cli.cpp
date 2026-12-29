@@ -1,4 +1,4 @@
-// VoiceLineMakerCli.exe: the same as the window, for scripts and agents. See AGENTS.md.
+// QualityVoiceGeneratorCli.exe: the same as the window, for scripts and agents. See AGENTS.md.
 // What it found goes to the normal output, one JSON object per line. What went wrong goes to the error output.
 // Exit codes: 0 = done, 1 = it did not work, 2 = the command is wrong, 3 = something is not installed or not chosen.
 #include "maker.h"
@@ -11,7 +11,7 @@ namespace
 	namespace fs = std::filesystem;
 	using text::Quotes;
 
-	constexpr const char* HELP = R"(Fallout 4 Voice Line Maker, command line
+	constexpr const char* HELP = R"(Quality Voice Generator, command line
 
   check                              what is ready and what is missing
   set   [--game <folder>] [--model <id>] [--run gpu|cpu] [--out <folder>]
