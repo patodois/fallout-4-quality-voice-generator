@@ -62,7 +62,18 @@ There are two downloads, and you need only one:
 | Download | Size | What to do |
 |---|---|---|
 | **With voice** | about 1.5 GB | Nothing else: everything is inside |
-| **Without voice** | under 1 MB | Run `get-voice.bat` once, in the program's folder. It downloads the engine and the model and checks both |
+| **Without voice** | under 1 MB | Download the engine and the model yourself, as below |
+
+For the one without voice:
+
+| Download | Where to put it |
+|---|---|
+| **Engine:** `audio-v0.9.9-bin-windows-x64-vulkan-portable.zip` (59 MB), from [audio.cpp 0.9.9](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.9) | Unzip everything into a folder called `engine`, beside the program |
+| **Model:** [`audio8-tts-realistic-0.6b-q8_0.gguf`](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF/blob/main/audio8-tts-realistic-0.6b-q8_0.gguf) (1.4 GB) | `models\audio8-realistic` |
+
+Prefer not to do it by hand? `get-voice.bat`, in the program's folder, does both steps and checks the files.
+
+With either download:
 
 1. Install it with your mod manager and start it from there, or unzip it anywhere and open `QualityVoiceGenerator.exe`.
 2. Press **Choose folder** and pick the folder that has `Fallout4.exe` inside. Often the program has already found it.
