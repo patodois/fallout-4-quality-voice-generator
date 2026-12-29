@@ -8,7 +8,7 @@ Pick a character, pick a line of the game with the mood you want, write what the
 
 It reads the voices straight from the game you have installed. You only point it to the game folder. Nothing is unpacked, nothing in the game is changed, and nothing leaves your PC.
 
-> **First version.** The finished download is on its way to Nexus Mods. Until then, you can [build it](docs/BUILDING.md).
+> **[Download it on Nexus Mods](https://www.nexusmods.com/fallout4/mods/113488)**, or [build it yourself](docs/BUILDING.md).
 
 ![The window](docs/window.png)
 
