@@ -1,0 +1,18 @@
+build/
+engine/
+download/
+out/
+models/*/*.gguf
+*.obj
+*.pdb
+*.log
+.vs/
+# never here: recordings, voices, models, game files
+*.wav
+*.xwm
+*.fuz
+*.gguf
+*.ba2
+*.esm
+*.esp
+settings.ini

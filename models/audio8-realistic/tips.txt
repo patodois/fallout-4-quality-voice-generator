@@ -1,0 +1,13 @@
+Emotion comes from the game line, not from the text. The voice copies the mood, pace and loudness of the line you pick: a sad one makes a sad line, a shout makes a shout. Search for words that go with the mood, such as "sorry", "damn" or "thank", and hear the original first.
+
+Three lines are better than one. Click the one with the right mood, then Ctrl+click two more of the same mood. The voice comes closer to the character. The first one you click leads.
+
+The best lines to follow have 3 to 12 seconds, only one mood, and no scream or effect in the middle.
+
+Marks such as [laugh], [whisper] or (angry) do nothing useful. We measured ten of them with two characters: they are not read aloud, and they change the voice no more than a nonsense [banana] does. For a whisper, follow a line that is whispered.
+
+Punctuation is acted: "You came back?" rises at the end, and "You came back." falls. "Ha ha ha!" is spoken as it is written, so a real laugh needs a line that laughs.
+
+"287" is read "two hundred and eighty seven". Write numbers and odd names the way you want to hear them.
+
+Not quite right? Press Make line again. Each time the same text comes out a little different.

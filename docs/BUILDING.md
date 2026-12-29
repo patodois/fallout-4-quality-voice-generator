@@ -1,0 +1,21 @@
+# Building
+
+You need Windows and the Visual Studio 2022 Build Tools with C++. No library is downloaded.
+
+In a *x64 Native Tools Command Prompt for VS 2022*:
+
+    build.bat            everything, tests included
+    build.bat window     only VoiceLineMaker.exe
+    build.bat cli        only VoiceLineMakerCli.exe
+    build.bat tests      only the tests, which need neither the game nor a model
+
+The programs come out in `build`. To try them there, copy `models` beside them, and run `get-voice.bat` from the folder where they are.
+
+## The downloads
+
+A release is two files, and a person installs only one of them. It takes Python 3.11 or newer:
+
+    python build.py "Voice Line Maker (no voice).zip"
+    python build.py "Voice Line Maker (with voice).zip" <engine folder> <model.gguf>
+
+The engine folder is the unzipped [audio.cpp 0.9.9](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.9), `audio-v0.9.9-bin-windows-x64-vulkan-portable.zip`. The script refuses another version or another model, because the notices in `voice/THIRD-PARTY-NOTICES.txt` are for these.
