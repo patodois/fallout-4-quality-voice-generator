@@ -68,3 +68,15 @@ The number in the page of a model is rarely the one that works. To find it:
 Do the same for `recordings`, if the model takes more than one.
 
 If the program says that the engine closed while opening the model, `family` is wrong or the file is damaged.
+
+## Streaming
+
+This program always asks for the whole line. To use the same engine and model with streaming in a project of your own:
+
+| Where | What |
+|---|---|
+| Starting `audiocpp_server.exe` | `--mode streaming --session-option audio8_tts.incremental_streaming=true`, instead of `--mode offline` |
+| In the request to `/v1/audio/speech` | `"response_format":"pcm","stream_format":"audio"`, instead of `"response_format":"wav"` |
+| What comes back | Raw sound with no header: mono, 16 bits, 44,100 Hz, in pieces of about half a second |
+
+On a processor the line is made slower than it is spoken, so playing from the first piece leaves gaps. Hold the start until what is left can be made in time. The numbers are in the [README](../README.md#streaming-near-real-time-voices-inside-a-mod). The [AI Companion Framework](https://github.com/patodois/ai-companion-framework) does this in `program/main.cpp`.

@@ -35,6 +35,26 @@ Times we measured with the model that comes with the program. Each line is made 
 
 The first line also opens the model: about 3 seconds more on the card, 6 on the processor. The times of the card come from the *Full AI Companions* mod, which uses the same model and engine, with the game open.
 
+### Streaming: near real-time voices inside a mod
+
+The same model and engine can also run live, inside a game. With streaming, a character starts to speak **while the rest of the line is still being made**, so a mod can have voices for words that nobody recorded or wrote beforehand, such as the answers of an AI.
+
+| | |
+|---|---|
+| **On a graphics card** | The line is made faster than it is spoken: 4.8 seconds of speech in **4.2 seconds** on a Radeon RX 6700 XT, with the game open |
+| **On a processor** | The first sound comes in **1.8 seconds** on a Core i5-13400F, instead of 6.6 to 9.0 |
+| **Already built** | The [AI Companion Framework](https://github.com/patodois/ai-companion-framework) does it for any game, and [Full AI Companions](https://github.com/patodois/fallout-4-full-ai-companions) uses it in Fallout 4. The code of both is there to build on |
+| **In this program** | Not used. It makes files, so it waits for the whole line |
+
+Processor, following one game line:
+
+| Length of the line | Without streaming | With streaming: first sound | With streaming: finished |
+|---|---|---|---|
+| 2.7 seconds | 6.6 seconds | **1.8 seconds** | 7.2 seconds |
+| 3.7 seconds | 9.0 seconds | **1.8 seconds** | 9.8 seconds |
+
+The time to the first sound on the graphics card was not measured yet. [How to turn streaming on](docs/MODELS.md#streaming).
+
 ## Installing
 
 There are two downloads, and you need only one:
