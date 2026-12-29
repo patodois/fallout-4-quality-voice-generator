@@ -61,10 +61,10 @@ There are two downloads, and you need only one:
 
 | Download | Size | What to do |
 |---|---|---|
-| **With voice** | about 1.5 GB | Nothing else: everything is inside |
-| **Without voice** | under 1 MB | Download the engine and the model yourself, as below |
+| **Full tool with voice model** | about 1.5 GB | Nothing else: everything is inside |
+| **Just the tool** | under 1 MB | Download the engine and the model yourself, as below |
 
-For the one without voice:
+For *Just the tool*:
 
 | Download | Where to put it |
 |---|---|
