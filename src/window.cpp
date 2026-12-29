@@ -19,13 +19,13 @@ namespace
 	using text::Utf8;
 	using text::Wide;
 
-	enum Page { kMake, kSetup, kTips, kPages };
+	enum Page { kMake, kSetup, kTips, kPages, kWelcome = kPages };  // the welcome has no tab: it is only there the first time
 	constexpr const wchar_t* PAGES[kPages]{ L"New line", L"Setup", L"Tips" };
 	enum Id
 	{
 		TAB = 100,  // and the number of the page
 		WHO_FIND = 201, WHO_LIST, LINE_FIND, LINE_LIST, PLAY_GAME, SAY, RUN_ON, MAKE, PLAY, FOLDER,
-		GAME_CHOOSE = 301, MODEL_LIST, MODEL_FOLDER, MODEL_PAGE, MODEL_AGAIN, OUT_CHOOSE, OUT_OPEN
+		GAME_CHOOSE = 301, MODEL_LIST, MODEL_FOLDER, MODEL_PAGE, MODEL_AGAIN, OUT_CHOOSE, OUT_OPEN, START
 	};
 	constexpr UINT WM_LOADED = WM_APP + 1, WM_MADE = WM_APP + 2;
 	constexpr int WIDE = 940, TALL = 800;
@@ -35,8 +35,8 @@ namespace
 	constexpr COLORREF ACCENT = Shade(100), BACKGROUND = RGB(15, 18, 15), BOX = RGB(27, 32, 28), EDGE = RGB(58, 70, 60), TEXTS = Shade(100), CHOSEN = Shade(34), DARK = RGB(0, 14, 0);
 	constexpr COLORREF READING = RGB(245, 248, 245), READING_WEAK = RGB(214, 221, 214), DIM = RGB(128, 142, 128);  // what is read is white; green only shows where you are, what is chosen and what to press
 
-	HWND g_window, g_tab[kPages], g_who, g_whoFind, g_line, g_lineFind, g_lineNote, g_playGame, g_say, g_count, g_limit, g_run, g_make, g_play, g_state, g_game, g_gameNote, g_model, g_modelNote, g_modelPage, g_out, g_tips;
-	std::vector<HWND> g_page[kPages];
+	HWND g_window, g_tab[kPages], g_who, g_whoFind, g_line, g_lineFind, g_lineNote, g_playGame, g_say, g_count, g_limit, g_run, g_make, g_play, g_state, g_game, g_gameNote, g_model, g_modelNote, g_modelPage, g_out, g_tips, g_firstGame, g_firstNote, g_firstVoice, g_start;
+	std::vector<HWND> g_page[kPages + 1];
 	Page g_here = kMake;
 	HFONT g_font, g_bold, g_title, g_strong;
 	HBRUSH g_background, g_box;
@@ -112,7 +112,7 @@ namespace
 		auto r = a_d.rcItem;
 		const int id = static_cast<int>(a_d.CtlID);
 		const bool dim = a_d.itemState & ODS_DISABLED, down = a_d.itemState & ODS_SELECTED, focus = (a_d.itemState & ODS_FOCUS) && !(a_d.itemState & ODS_NOFOCUSRECT);
-		const bool strong = !dim && id == MAKE;
+		const bool strong = !dim && (id == MAKE || id == START);
 		if (!dim) {
 			Fill(dc, r, strong ? (down ? TEXTS : ACCENT) : down ? EDGE : BOX);
 		}
@@ -250,7 +250,7 @@ namespace
 	void Enable(HWND a_h, bool a_on)
 	{
 		if (!a_on && GetFocus() == a_h) {
-			SetFocus(g_tab[g_here]);  // the keyboard cannot stay on a dimmed button
+			SetFocus(g_here == kWelcome ? g_page[kWelcome][4] : g_tab[g_here]);  // the keyboard cannot stay on a dimmed button
 		}
 		EnableWindow(a_h, a_on);
 		InvalidateRect(a_h, nullptr, TRUE);
@@ -458,12 +458,17 @@ namespace
 	// ------------------------------------------------------------ setup
 	void ShowSetup()
 	{
-		Write(g_game, g_settings.game.empty() ? L"Not found yet" : g_settings.game.wstring());
+		for (const auto h : { g_game, g_firstGame }) {
+			Write(h, g_settings.game.empty() ? L"Not found yet" : g_settings.game.wstring());
+		}
 		std::size_t lines = 0;
 		for (const auto& v : g_library.voices) {
 			lines += v.lines.size();
 		}
-		Write(g_gameNote, g_loading ? L"Reading..." : g_library.voices.empty() ? L"The folder where Fallout 4 is installed. The program only reads it, and never changes anything there." : std::to_wstring(g_library.voices.size()) + L" voices and " + std::to_wstring(lines) + L" lines found. The program only reads this folder, and never changes anything in it.");
+		const std::wstring found = std::to_wstring(g_library.voices.size()) + L" voices and " + std::to_wstring(lines) + L" lines found.";
+		Write(g_firstNote, g_loading ? L"Reading the voices..." : !g_library.voices.empty() ? L"This is the right folder: " + found : L"Choose the folder that has Fallout4.exe inside. With Steam it is usually C:\\Program Files (x86)\\Steam\\steamapps\\common\\Fallout 4.");
+		Enable(g_start, !g_loading && !g_library.voices.empty());
+		Write(g_gameNote, g_loading ? L"Reading..." : g_library.voices.empty() ? L"The folder where Fallout 4 is installed. The program only reads it, and never changes anything there." : found + L" The program only reads this folder, and never changes anything in it.");
 		Write(g_out, g_settings.out.wstring());
 		std::wstring t = L"No model yet. Each one is a folder in \"models\", beside this program. See docs\\MODELS.md.";
 		if (g_chosen) {
@@ -475,6 +480,7 @@ namespace
 			t = L"The voice engine is missing: run get-voice.bat in the folder of this program, then press Look again.";
 		}
 		Write(g_modelNote, t);
+		Write(g_firstVoice, g_chosen && g_chosen->Ready() && fs::exists(maker::EngineFile(g_settings.game), ec) ? L"Ready: " + Wide(g_chosen->name) + L"." : L"Not here yet. Run get-voice.bat in the folder of this program, and press Look again in Setup when it ends. You can go on without it for now.");
 		// Each model brings its own: what works in one is read aloud by another.
 		const auto tips = g_chosen ? util::Read(maker::Program() / "models" / Wide(g_chosen->id) / "tips.txt") : std::nullopt;
 		Write(g_tips, tips ? Wide(*tips) : L"The folder of this model has no tips.txt.\n\nWhat helps in any model: choose a clean line of the game, spoken in the mood you want, between 3 and 12 seconds long. Punctuation is part of the acting. If a line does not come out right, make it again.");
@@ -534,11 +540,14 @@ namespace
 	void Show(Page a_p)
 	{
 		g_here = a_p;
-		for (int i = 0; i < kPages; ++i) {
+		for (int i = 0; i <= kPages; ++i) {
 			for (const auto h : g_page[i]) {
 				ShowWindow(h, i == a_p ? SW_SHOW : SW_HIDE);
 			}
-			InvalidateRect(g_tab[i], nullptr, TRUE);
+		}
+		for (const auto h : g_tab) {
+			ShowWindow(h, a_p == kWelcome ? SW_HIDE : SW_SHOW);
+			InvalidateRect(h, nullptr, TRUE);
 		}
 		InvalidateRect(g_window, nullptr, TRUE);
 	}
@@ -603,9 +612,11 @@ namespace
 			}
 			break;
 		case GAME_CHOOSE:
-			if (const auto p = PickFolder(L"Where is Fallout 4 installed?", g_settings.game); !p.empty()) {
-				if (const auto g = game::Folder(p); g.empty()) {
-					Write(g_gameNote, L"Fallout4.esm was not found there. Choose the folder that has Fallout4.exe and Data inside.");
+			if (const auto p = PickFolder(L"Where is Fallout 4 installed?", g_settings.game.empty() ? fs::path(L"C:\\Program Files (x86)\\Steam\\steamapps\\common") : g_settings.game); !p.empty()) {
+				if (const auto g = game::Near(p); g.empty()) {
+					for (const auto h : { g_gameNote, g_firstNote }) {
+						Write(h, L"Fallout 4 is not in \"" + p.wstring() + L"\". Choose the folder that has Fallout4.exe and Data inside.");
+					}
 				} else {
 					g_settings.game = g;
 					g_settings.Save();
@@ -648,6 +659,11 @@ namespace
 		case OUT_OPEN:
 			OpenFolder(g_settings.out);
 			break;
+		case START:
+			g_settings.Save();
+			Show(kMake);
+			SetFocus(g_whoFind);
+			break;
 		default:
 			if (a_id >= TAB && a_id < TAB + int{ kPages }) {
 				Show(static_cast<Page>(a_id - TAB));
@@ -660,7 +676,7 @@ namespace
 		RECT r;
 		GetClientRect(g_window, &r);
 		FillRect(a_dc, &r, g_background);
-		for (const auto h : { g_whoFind, g_lineFind, g_say, g_who, g_line, g_game, g_out }) {  // the boxes around what is written or chosen
+		for (const auto h : { g_whoFind, g_lineFind, g_say, g_who, g_line, g_game, g_out, g_firstGame }) {  // the boxes around what is written or chosen
 			if (IsWindowVisible(h)) {
 				RECT m;
 				GetWindowRect(h, &m);
@@ -673,18 +689,20 @@ namespace
 				}
 			}
 		}
-		const int y = P(18) + P(38);
-		RECT last;
-		GetWindowRect(g_tab[kPages - 1], &last);
-		MapWindowPoints(nullptr, g_window, reinterpret_cast<POINT*>(&last), 2);
-		Fill(a_dc, { 0, y - P(2), P(32), y }, TEXTS);
-		Fill(a_dc, { last.right, y - P(2), r.right, y }, TEXTS);
+		if (g_here != kWelcome) {
+			const int y = P(18) + P(38);
+			RECT last;
+			GetWindowRect(g_tab[kPages - 1], &last);
+			MapWindowPoints(nullptr, g_window, reinterpret_cast<POINT*>(&last), 2);
+			Fill(a_dc, { 0, y - P(2), P(32), y }, TEXTS);
+			Fill(a_dc, { last.right, y - P(2), r.right, y }, TEXTS);
+		}
 		RECT t{ P(12), r.bottom - P(38), r.right - P(12), r.bottom - P(10) };
 		InflateRect(&t, -P(20), 0);
 		SetBkMode(a_dc, TRANSPARENT);
 		SetTextColor(a_dc, RGB(168, 178, 168));
 		SelectObject(a_dc, g_font);
-		std::wstring model = g_chosen ? L"Model: " + Wide(g_chosen->name) : L"No model";
+		std::wstring model = g_here == kWelcome ? L"" : g_chosen ? L"Model: " + Wide(g_chosen->name) : L"No model";
 		DrawTextW(a_dc, model.c_str(), -1, &t, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
 		DrawTextW(a_dc, L"Everything stays on this PC", -1, &t, DT_SINGLELINE | DT_VCENTER | DT_RIGHT | DT_NOPREFIX);
 	}
@@ -708,6 +726,9 @@ namespace
 				ShowLines();
 				State(!error->empty() ? Wide(*error) : g_chosen && g_chosen->Ready() ? L"Choose who speaks." : L"The voice model is not ready yet. See Setup.");
 				ShowSetup();
+				if (!error->empty()) {
+					Write(g_firstNote, Wide(*error));
+				}
 				Refresh();
 				return 0;
 			}
@@ -764,8 +785,8 @@ namespace
 				const auto h = reinterpret_cast<HWND>(a_lp);
 				const bool title = reinterpret_cast<HFONT>(SendMessageW(h, WM_GETFONT, 0, 0)) == g_title;
 				const bool over = (h == g_count || h == g_limit) && g_chosen && text::Letters(Says()) > g_chosen->limit;
-				SetTextColor(dc, over ? RGB(255, 176, 66) : title ? RGB(255, 255, 255) : h == g_count || h == g_limit || h == g_gameNote || h == g_modelNote || h == g_lineNote ? READING_WEAK : READING);
-				if (a_m == WM_CTLCOLORSTATIC && h != g_game && h != g_out) {
+				SetTextColor(dc, over ? RGB(255, 176, 66) : title ? RGB(255, 255, 255) : h == g_count || h == g_limit || h == g_gameNote || h == g_firstNote || h == g_firstVoice || h == g_modelNote || h == g_lineNote ? READING_WEAK : READING);
+				if (a_m == WM_CTLCOLORSTATIC && h != g_game && h != g_out && h != g_firstGame) {
 					SetBkMode(dc, TRANSPARENT);
 					return reinterpret_cast<LRESULT>(g_background);
 				}
@@ -815,13 +836,18 @@ namespace
 	}
 }
 
-int WINAPI wWinMain(HINSTANCE a_i, HINSTANCE, PWSTR, int)
+int WINAPI wWinMain(HINSTANCE a_i, HINSTANCE, PWSTR a_said, int)
 {
 	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_SYSTEM_AWARE);
 	CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 	const INITCOMMONCONTROLSEX cc{ sizeof(cc), ICC_STANDARD_CLASSES };
 	InitCommonControlsEx(&cc);
+	std::error_code none;
+	const bool again = std::wstring_view(a_said).find(L"--first-time") != std::wstring_view::npos, first = again || !fs::exists(maker::Personal() / "settings.ini", none);
 	g_settings.Read();
+	if (again) {  // as on a PC where the game was not found
+		g_settings.game.clear();
+	}
 
 	RECT screen{};  // on a small screen everything shrinks a little, so the window always fits
 	SystemParametersInfoW(SPI_GETWORKAREA, 0, &screen, 0);
@@ -919,6 +945,18 @@ int WINAPI wWinMain(HINSTANCE a_i, HINSTANCE, PWSTR, int)
 	put(L"BUTTON", L"Open", BUTTON, A + W - 100, 474, 100, 38, OUT_OPEN, g_font);
 	title(L"Before you share a line", A, 552, 500);
 	words(L"These voices belong to the actors and to the game. Say on your mod's page that its lines were made with AI, follow the rules of the site, and never use a voice to make it seem that a real person said something.", A, 588, W, 70);
+
+	page = kWelcome;  // Choose folder is the fifth thing here, and where the keyboard starts
+	put(L"STATIC", L"WELCOME", SS_NOPREFIX, A, 60, W, 34, 0, g_strong);
+	words(L"This program makes new lines for your mod in the voice of a character of the game. It only needs to know where the game is.", A, 104, W, 50);
+	title(L"Where is Fallout 4 installed?", A, 190, W);
+	g_firstGame = words(L"", A + 8, 231, W - 196, 24, SS_PATHELLIPSIS);
+	put(L"BUTTON", L"Choose folder", BUTTON, A + W - 170, 224, 170, 38, GAME_CHOOSE, g_font);
+	g_firstNote = words(L"", A, 274, W, 50);
+	words(L"The program only reads this folder. Nothing in the game is changed.", A, 328, W, 24);
+	title(L"Voice model", A, 396, W);
+	g_firstVoice = words(L"", A, 430, W, 50);
+	g_start = put(L"BUTTON", L"Start", BUTTON, A, 516, 170, 44, START, g_font);
 	for (const auto h : { g_who, g_line }) {
 		DarkScrollBars(h);
 	}
@@ -930,9 +968,9 @@ int WINAPI wWinMain(HINSTANCE a_i, HINSTANCE, PWSTR, int)
 	}
 
 	ShowModels();
-	Show(g_settings.game.empty() ? kSetup : kMake);
+	Show(first ? kWelcome : g_settings.game.empty() ? kSetup : kMake);
 	ShowWindow(g_window, SW_SHOW);
-	SetFocus(g_here == kMake ? g_whoFind : g_tab[kSetup]);
+	SetFocus(g_here == kMake ? g_whoFind : g_here == kWelcome ? g_page[kWelcome][4] : g_tab[kSetup]);
 	LoadGame();
 	for (MSG m; GetMessageW(&m, nullptr, 0, 0) > 0;) {
 		if (!IsDialogMessageW(g_window, &m)) {

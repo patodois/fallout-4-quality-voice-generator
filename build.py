@@ -1,4 +1,4 @@
-# Makes the download, laid out like BodySlide: inside the Tools folder of Data.
+# Makes the download: inside the Tools folder of Data.
 # usage: python build.py <output.zip> [<engine folder> <model.gguf>]
 #   engine folder: audio.cpp 0.9.9 for Windows, vulkan. model: audio8-tts-realistic-0.6b-q8_0.gguf. Without them, it is the version with no voice files.
 import hashlib, pathlib, subprocess, sys, zipfile
@@ -12,7 +12,7 @@ if len(sys.argv) not in (2, 4):
 here = pathlib.Path(__file__).resolve().parent
 out = pathlib.Path(sys.argv[1])
 files = {here / "build" / n: n for n in ("QualityVoiceGenerator.exe", "QualityVoiceGeneratorCli.exe")}
-for n in ("README.md", "AGENTS.md", "LICENSE", "get-voice.bat", "docs/MODELS.md", "docs/cover.jpg", "docs/window.png", "models/audio8-realistic/model.ini", "models/audio8-realistic/tips.txt"):
+for n in ("README.md", "AGENTS.md", "LICENSE", "get-voice.bat", "docs/MODELS.md", "docs/cover.jpg", "docs/window.png", "docs/first-time.png", "models/audio8-realistic/model.ini", "models/audio8-realistic/tips.txt"):
     files[here / n] = n
 if len(sys.argv) == 4:
     del files[here / "get-voice.bat"]  # everything is already in place

@@ -2,7 +2,7 @@
 
 ![Quality Voice Generator](docs/cover.jpg)
 
-**Make new lines for your mod in the voice of a Fallout 4 character.**
+**A tool for people who make mods: it creates new lines in the voice of a Fallout 4 character.**
 
 Pick a character, pick a line of the game with the mood you want, write what they should say, and press **Make line**. The new line comes out as a WAV file, ready for your mod.
 
@@ -14,76 +14,106 @@ It reads the voices straight from the game you have installed. You only point it
 
 ## What you need
 
-- Windows 10 or 11, 64 bits
-- Fallout 4 for PC, with its English voices. The DLCs are read too. Tested with version 1.10.163
-- 1.5 GB of free space, for the voice engine and the voice model
-- A graphics card with Vulkan makes it quicker. It also runs on the processor alone, three to five times the length of the line on a Core i5-13400F
+| | |
+|---|---|
+| **Windows** | 10 or 11, 64 bits |
+| **Fallout 4** | For PC, with its English voices. The DLCs are read too. Tested with version 1.10.163 |
+| **Free space** | 1.5 GB, for the voice engine and the voice model |
+| **Graphics card** | Optional. Any with Vulkan makes it quicker. Without one it runs on the processor |
+
+### How long a line takes
+
+Times we measured with the model that comes with the program. Each line is made whole, without streaming:
+
+| Runs on | Length of the new line | Time to make it |
+|---|---|---|
+| Radeon RX 6700 XT | 5.2 seconds | **4.2 seconds** |
+| Radeon RX 6700 XT | 6.2 seconds | **4.9 seconds** |
+| Radeon RX 6700 XT | 7.7 seconds | **6.1 seconds** |
+| Core i5-13400F, following one game line | 0.9 seconds | **2.4 seconds** |
+| Core i5-13400F, following three game lines | 6.1 seconds | **30 seconds** |
+
+The first line also opens the model: about 3 seconds more on the card, 6 on the processor. The times of the card come from the *Full AI Companions* mod, which uses the same model and engine, with the game open.
 
 ## Installing
 
 There are two downloads, and you need only one:
 
-- **With voice** (about 1.5 GB): everything is inside.
-- **Without voice** (under 1 MB): run `get-voice.bat` once, from the program's folder. It downloads the engine and the model from their own pages and checks both. If you have the *Full AI Companions* mod with its voice, not even that: the program finds the files there.
+| Download | Size | What to do |
+|---|---|---|
+| **With voice** | about 1.5 GB | Nothing else: everything is inside |
+| **Without voice** | under 1 MB | Run `get-voice.bat` once, in the program's folder. It downloads the engine and the model and checks both |
 
-Install it with your mod manager and start it from there, as you do with BodySlide. The program is in `Data\Tools\QualityVoiceGenerator\QualityVoiceGenerator.exe`. You can also unzip it anywhere and open it: it does not need to be inside the game.
+1. Install it with your mod manager and start it from there, or unzip it anywhere and open `QualityVoiceGenerator.exe`.
+2. Press **Choose folder** and pick the folder that has `Fallout4.exe` inside. Often the program has already found it.
+3. When it says how many voices it found, press **Start**.
 
-The first time, open **Setup** and choose the folder of Fallout 4, if the program has not found it already.
+![The first screen](docs/first-time.png)
 
 ## Making a line
 
-1. **Who speaks.** Type a name, such as *Piper*. Voices shared by many people, such as *Female Boston*, are in the list too.
-2. **A game line with the right mood.** Search for a word, click a line, and press **Hear the original**. Hold Ctrl and click up to two more for a closer voice.
-3. **What they say.** Write the new line. The counter shows the limit of the model: **220 characters**, the longest that came out whole in our tests. Split longer text in two.
-4. Choose your graphics card or the processor beside the button, and press **Make line**.
+| Step | What to do |
+|---|---|
+| **1. Who speaks** | Type a name, such as *Piper* |
+| **2. A game line with the right mood** | Search for a word, click a line and press **Hear the original**. Ctrl+click adds up to two more, for a closer voice |
+| **3. What they say** | Write the new line, up to **220 characters** |
+| **Make line** | Choose your graphics card or the processor beside the button, and press it |
 
-The files go to `Documents\Quality Voice Generator`, one folder per character. You can change that in **Setup**.
+The files go to `Documents\Quality Voice Generator`, one folder per character.
 
 ## How to get the emotion you want
 
-The **Tips** tab shows this for the model you are using. For the one that comes with the program:
+| You want | Do this |
+|---|---|
+| A sad, angry or happy line | Follow a game line with that mood. The mood comes from it, not from the text |
+| A whisper, a shout or a laugh | Follow a line that whispers, shouts or laughs |
+| A voice closer to the character | Follow three lines of the same mood. The first one you click leads |
+| A clean result | Follow lines of 3 to 12 seconds, with a single mood |
+| A question that sounds like one | Use punctuation: "You came back?" rises at the end, "You came back." falls |
+| Another take | Press the button again. Each time comes out a little different |
 
-- **The mood comes from the game line, not from the text.** A sad line makes a sad line, a shout makes a shout.
-- **Up to three lines of the same mood** bring the voice closer. The first one you click leads.
-- **3 to 12 seconds, with a single mood,** is the best kind of line to follow.
-- **Marks such as `[laugh]`, `[whisper]` or `(angry)` do nothing useful.** We measured ten of them with two characters: they are not read aloud, and they change the voice no more than a nonsense `[banana]` does. For a whisper, follow a whispered line.
-- **Punctuation is acted.** "You came back?" rises at the end, and "You came back." falls.
-- **Not quite right? Press the button again.** Each time comes out a little different.
-- **It was only tested in English.** The authors of the model list other languages too.
+| What does not work | Why |
+|---|---|
+| Marks such as `[laugh]`, `[whisper]` or `(angry)` | We measured ten of them: they change the voice no more than a nonsense `[banana]` |
+| More than 220 characters | Words get lost. Split the text in two |
+| Other languages | It was only tested in English |
+
+The **Tips** tab shows this inside the program, for the model you are using.
 
 ## Using another voice model
 
-Open **Setup** and choose it in the list. That is all.
-
-For a model to be in the list, it needs a folder of its own inside `models`, with two files: the model, and a short text file that says what it is and how much text it takes. [How to add a model](docs/MODELS.md) explains it step by step.
-
-## Using the line in your mod
-
-The WAV is mono, 16 bits, 44,100 Hz, the format the Creation Kit works with. Save it with the name and in the folder that the Creation Kit gives to your line, `Data\Sound\Voice\<your plugin>\<voice type>\<number>_1.wav`, and make the lip movement and the `.fuz` there, as with any recording.
+Open **Setup** and choose it in the list. To add one to the list, see [how to add a model](docs/MODELS.md).
 
 ## Before you share
 
 These voices belong to the actors who recorded them and to the owner of the game. Having the program gives you no right over them.
 
-- **Say that your lines were made with AI.** [Nexus Mods asks for it](https://help.nexusmods.com/article/180-ai-policy-changes-2026) on the page of the mod.
-- **Follow the rules of the site.** A page can be taken down if an actor or the owner of a voice complains.
-- **Never use a voice to make it seem that a real person said something.** No insults, no politics, nothing sexual, no fake statements.
-
-No recording comes with this program, and it never sends any.
+| | |
+|---|---|
+| **Do** | Say that your lines were made with AI. [Nexus Mods asks for it](https://help.nexusmods.com/article/180-ai-policy-changes-2026) |
+| **Do** | Follow the rules of the site. A page can be taken down if an actor or the owner of a voice complains |
+| **Never** | Make it seem that a real person said something. No insults, no politics, nothing sexual, no fake statements |
 
 ## Questions
 
-**Does it need the internet?** No. The program talks only to the voice engine on your own PC. Only `get-voice.bat` downloads anything, and only when you run it.
-
-**Does it change my game or my saves?** No. It opens the game's files for reading and nothing else.
-
-**A character is missing.** The list shows who has recorded lines in the official files of the game. Voices from other mods are not read.
-
-**It says the graphics card may be out of memory.** Close the game, or choose CPU.
-
-**My antivirus complained.** The program is new and not signed, which some antiviruses dislike. All of its code is here, and you can [build it yourself](docs/BUILDING.md).
+| | |
+|---|---|
+| **Which voices does it find?** | Every voice that speaks in the game and its official add-ons: 617 voices and more than 143,000 lines with all the DLCs |
+| **What is left out?** | What has no words to copy, such as barks and beeps, very short lines such as a lone "Damn!", and voices from other mods |
+| **Does it need the internet?** | No. Only `get-voice.bat` downloads anything, and only when you run it |
+| **Does it change my game or my saves?** | No. It only reads the game's files |
+| **The graphics card ran out of memory** | Close the game, or choose CPU |
+| **My antivirus complained** | The program is new and not signed. All of its code is here, and you can [build it yourself](docs/BUILDING.md) |
 
 ---
+
+## Using the line in your mod
+
+| | |
+|---|---|
+| **Format** | WAV, mono, 16 bits, 44,100 Hz, which the Creation Kit works with |
+| **Where it goes** | `Data\Sound\Voice\<your plugin>\<voice type>\<number>_1.wav`, the name the Creation Kit gives to your line |
+| **Lip movement** | Make it, and the `.fuz`, in the Creation Kit, as with any recording |
 
 ## For agents and scripts
 
@@ -99,9 +129,12 @@ The program reads the lines from the `.esm` files, their words from the string t
 
 ## Credits and license
 
-- Voice model: [Audio8 TTS Realistic 0.6B](https://huggingface.co/Edge0/Audio8-TTS-Realistic-0.6b), by Edge0, Apache 2.0. [The converted file](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF) is by the audio.cpp project.
-- Voice engine: [audio.cpp](https://github.com/0xShug0/audio.cpp) 0.9.9, by ShugoAI, Apache 2.0.
-- The drawing of the cover was made with AI.
-- This program: [GPL-3.0](LICENSE).
+| | By | License |
+|---|---|---|
+| [Audio8 TTS Realistic 0.6B](https://huggingface.co/Edge0/Audio8-TTS-Realistic-0.6b), the voice model | Edge0. [Converted](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF) by the audio.cpp project | Apache 2.0 |
+| [audio.cpp](https://github.com/0xShug0/audio.cpp) 0.9.9, the voice engine | ShugoAI | Apache 2.0 |
+| This program | patodois | [GPL-3.0](LICENSE) |
+
+The drawing of the cover was made with AI. No recording of the game comes with this program.
 
 Not made or approved by Bethesda. Fallout is a trademark of its owner.

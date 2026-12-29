@@ -13,6 +13,7 @@ Exit codes: `0` done, `1` it did not work, `2` the command is wrong, `3` somethi
 1. **The program.** Unzip the download anywhere, or into `<game>\Data` to have it in `Tools\QualityVoiceGenerator`. From the source: `build.bat` (see `docs/BUILDING.md`), then copy `models`, `get-voice.bat` and the two programs of `build` to one folder.
 2. **The voice**, only for the version without it: run `get-voice.bat` in that folder. It downloads 59 MB from GitHub and 1.4 GB from Hugging Face, checks the SHA-256 of both, and ends with `READY`. Ask the person first: it is a large download. If the files are already on the PC, put them in a `download` folder beside it, with their original names, and it uses those.
 3. **The game.** `QualityVoiceGeneratorCli.exe set --game "C:\path\to\Fallout 4"`. Not needed when the program is inside the game's `Data`, or when Windows knows where the game is.
+   The window asks for it the first time. `QualityVoiceGenerator.exe --first-time` shows that screen again, as on a PC where the game was not found.
 4. **Check.** `QualityVoiceGeneratorCli.exe check` answers `"ready":true` and exits with 0. If not, the error output says what is missing, and where it should be.
 
 To remove it, delete the folder and `Documents\Quality Voice Generator`. Look inside first: the lines that were made are there.
@@ -36,7 +37,7 @@ To remove it, delete the folder and `Documents\Quality Voice Generator`. Look in
     QualityVoiceGeneratorCli.exe lines --character NPCFPiper --find "sorry" --limit 10
     QualityVoiceGeneratorCli.exe make --character NPCFPiper --line 00162CF3_1 --text "Nobody was there." --out C:\work\piper.wav
 
-- **Use `batch` for more than one line.** The model is opened only once. On the processor, opening takes some 20 to 40 seconds, and each line three to five times its own length, more with three game lines.
+- **Use `batch` for more than one line.** The model is opened only once. Measured on a Core i5-13400F: 6 seconds to open it, then 2.4 seconds for a line of 0.9 following one game line, and 30 for a line of 6.1 following three.
 - `batch` checks every row before making the first line, so a mistake costs nothing.
 - **The same text, lines and seed give the same result.** For another take, change `--seed`. The default is 7.
 - An existing file is never overwritten without `--replace`.

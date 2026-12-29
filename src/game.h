@@ -289,6 +289,20 @@ namespace game
 		return {};
 	}
 
+	// The same, and also one level below: the person may point at the folder that holds all the games.
+	inline fs::path Near(const fs::path& a_p)
+	{
+		auto r = Folder(a_p);
+		std::error_code ec;
+		for (fs::directory_iterator i(a_p, fs::directory_options::skip_permission_denied, ec), end; r.empty() && !ec && i != end; i.increment(ec)) {
+			std::error_code own;
+			if (i->is_directory(own) && fs::exists(i->path() / "Data" / "Fallout4.esm", own)) {
+				r = i->path();
+			}
+		}
+		return r;
+	}
+
 	struct Library
 	{
 		fs::path folder;
