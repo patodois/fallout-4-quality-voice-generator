@@ -13,7 +13,7 @@ Each model has its own `model.ini`. In the program: **Setup**, **Models folder**
 | `pauses` | 35 | 100 | How much of each long silence stays, in percent |
 | `recordings` | 3 | 1 | How many game lines it follows. Do not go over 3 with Audio8, or over 1 with VoXtream3 |
 | `limit` | 220 | 400 | The longest text. Past it, words get lost |
-| `request.speaking_rate` | does not have it | 4 | Syllables per second, from 2 to 6. 3 is slower, 5 is quicker, 0 lets the model choose |
+| `request.speaking_rate` | does not have it | 0 | Syllables per second, from 2 to 6. 0 lets the model choose |
 | `request.guidance_scale` | does not have it | 2 | How strictly it follows the text and the voice together. It only works with `request.speaking_rate` at 0: with a set pace, the engine chooses this one by itself |
 | `request.acoustic_guidance_scale` | does not have it | 2 | The same, only for the sound of the voice |
 | `request.mog_guidance_scale` | does not have it | 2 | The same, only for the finest details of the sound |
@@ -30,7 +30,26 @@ What we heard and measured with VoXtream3, one change at a time from `speaking_r
 | `mog_guidance_scale` 3 | 0 |
 | `speaking_rate` 4 | 2 |
 
-We preferred `speaking_rate` 4 by ear, so it is the one that comes set. In a second test with it, 22 of 24 longer lines were right, and the other two only had one extra word. If words come out wrong too often, use 0.
+## Presets
+
+A preset is a ready-made set of choices. Choose it in **Setup**, below the voice model, or with `QualityVoiceGeneratorCli.exe set --preset "Steady pace"`. The program remembers one for each model.
+
+| VoXtream3 | What it changes | What you get |
+|---|---|---|
+| **Standard** | Nothing | The model chooses the pace of each line. It got the most words right |
+| **Steady pace** | `speaking_rate` 4 | The same pace in every line. Our favorite by ear |
+| **Steady pace, stronger voice** | The same, and `acoustic_guidance_scale` 3 | Follows the sound of the voice more strictly |
+| **Steady pace, finer detail** | The same, and `mog_guidance_scale` 3 | Follows the finest details of the sound more strictly |
+| **Steady pace, quicker** | `speaking_rate` 5 | Less time for each line |
+| **Steady pace, slower** | `speaking_rate` 3 | More time for each line |
+
+With the steady pace, 22 of 24 longer lines were right, and the other two only had one extra word. If words come out wrong too often, go back to Standard.
+
+Audio8 has only **Standard**. To make one of your own, in the `model.ini` of any model:
+
+    preset.1 = Calmer | temperature = 1.2, pauses = 50
+
+The name, a bar, and what changes, with commas between. Up to nine, from `preset.1` to `preset.9`. They can change `temperature`, `top_p`, `pauses` and the `request.` keys.
 
 ## The recommended one: Audio8
 
@@ -63,7 +82,7 @@ What we measured with it:
 
 What we measured with it:
 
-- **Text:** up to 400 characters no word was lost or changed. At 450 words began to get lost, and at 600 the engine closed.
+- **Text:** up to 400 characters no word was lost or changed. At 450 and a set pace words began to get lost, and at 600 the engine closed.
 - **Game lines at once:** one. Its authors ask for 3 to 15 seconds.
 - **Language:** it was only tested in English here. The authors list 80.
 - **Radeon cards:** without `GGML_VK_DISABLE_F16=1`, one refused 8 of 24 recordings. `model.ini` already sets it.
@@ -116,6 +135,7 @@ eSpeak NG is free software (GPL-3.0). Its code is on [the same page](https://git
 | `also` | none | Another name the same file may have in the voice folder of the *Full AI Companions* mod. Needs `size` |
 | `options` | none | Anything else for the command line of the engine, as its own page describes |
 | `request.` and a name | none | Any option the model takes in each request, such as `request.speaking_rate = 4`. The names are in its file of `engine/model_specs` |
+| `preset.1` to `preset.9` | none | What the **Preset** list offers after **Standard**: [how to write one](#presets) |
 | `transcript` | yes | `no` for a model that does not accept the words of the game line |
 | `needs` | none | Another file it cannot do without, inside `engine`. Its folder goes in the engine's `PATH` |
 | `environment` | none | One `NAME=VALUE` for the engine alone |

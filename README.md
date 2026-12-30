@@ -24,7 +24,7 @@ You need only one. It is also [on Nexus Mods](https://www.nexusmods.com/fallout4
 | | **Audio8** | **VoXtream3** |
 |---|---|---|
 | **For whom** | Almost everyone: it is the recommended one | Long lines, many lines, or a weak graphics card |
-| **Emotion** | More: its voice moves more | Steadier |
+| **Emotion** | More: its voice moves more | Less |
 | **Game lines it follows** | Up to 3 | 1 |
 | **Longest text** | 220 characters | 400 characters |
 | **7 seconds of speech, on a Radeon RX 6700 XT** | About 6 seconds | **1.3 seconds** |
@@ -179,7 +179,8 @@ The **Tips** tab shows this inside the program, for the model you are using.
 | You want | Do this |
 |---|---|
 | To change models | Choose it in **Setup** |
-| To change the pace, or how much each take varies | [What each setting does](docs/MODELS.md#settings) |
+| A steady pace in every line, with VoXtream3 | Choose **Steady pace** in **Preset**, just below: [what each one does](docs/MODELS.md#presets) |
+| To change how much each take varies, and more | [What each setting does](docs/MODELS.md#settings) |
 | To add a model of your own | [How to add one](docs/MODELS.md#adding-a-model) |
 
 ## Before you share

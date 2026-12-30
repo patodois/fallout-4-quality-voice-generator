@@ -154,7 +154,7 @@ namespace
 		Save(root / "not a model" / "x.txt", "");
 		auto m = engine::ReadModels(root);
 		Check("three models, the ready one first", m.size() == 3 && m[0].id == "good" && m[0].Ready() && !m[1].Ready() && !m[2].Ready());
-		Check("its card", m.size() == 3 && m[0].limit == 120 && m[0].recordings == 5 && std::abs(m[0].pauses - 0.35F) < 0.001F && m[0].page.empty());
+		Check("its card", m.size() == 3 && m[0].limit == 120 && m[0].recordings == 5 && std::abs(m[0].Now().pauses - 0.35F) < 0.001F && m[0].page.empty());
 		Check("a download that stopped", m.size() == 3 && m[1].problem.find("not complete") != std::string::npos);
 		Save(maker::Temporary() / "elsewhere" / "b.gguf", "0123456789");
 		m = engine::ReadModels(root, { maker::Temporary() / "elsewhere" });
@@ -166,12 +166,12 @@ namespace
 		engine::Model q;
 		q.limit = 5;
 		Check("the limit", maker::TextProblem("12345", q).empty() && !maker::TextProblem("123456", q).empty() && !maker::TextProblem(" ... ", q).empty());
-		q.temperature = 1.8;
+		q.presets[0].temperature = 1.8;
 		const auto one = engine::Request(q, "Hi", { { "a.wav", "A" } }, 7), two = engine::Request(q, "Hi", { { "a.wav", "A" }, { "b.wav", "B" } }, 7),
 			three = engine::Request(q, "Hi", { { "a.wav", "A" }, { "b.wav", "B" }, { "c.wav", "C" } }, 7);
 		Check("request with one line", one.find("\"voice_ref\":\"a.wav\",\"reference_text\":\"A\"") != std::string::npos && one.find("\"temperature\":1.80") != std::string::npos && one.find("top_p") == std::string::npos);
 		q.transcript = false;
-		q.request = "\"speaking_rate\":4";
+		q.presets[0].request = "\"speaking_rate\":4";
 		const auto bare = engine::Request(q, "Hi", { { "a.wav", "A" } }, 7), both = engine::Request(q, "Hi", { { "a.wav", "A" }, { "b.wav", "B" } }, 7);
 		Check("request without the words of the game line, and with its own options", bare.find("reference_text") == std::string::npos && bare.find("\"options\":{\"speaking_rate\":4}") != std::string::npos);
 		Check("its own options together with two lines", both.find("\"options\":{\"speaking_rate\":4,\"multi_reference_cond\":") != std::string::npos);
@@ -185,8 +185,28 @@ namespace
 			}
 			return engine::Model{};
 		};
+		Save(root / "sets" / "model.ini", "file = a.gguf\nfamily = x_tts\ntemperature = 0.9\nrequest.rate = 0\nrequest.size = 2\npreset.1 = Steady pace | request.rate = 4\npreset.2 = Wild | request.rate = 5, temperature = 1.5, pauses = 50\npreset.3 = no bar\n");
+		Save(root / "sets" / "a.gguf", "abc");
+		auto sets = engine::ReadModels(root);
+		std::erase_if(sets, [](const auto& x) { return x.id != "sets"; });
+		Check("the presets of a model", sets.size() == 1 && sets[0].presets.size() == 3 && sets[0].Now().name == "Standard" && sets[0].Now().request == R"("rate":0,"size":2)");
+		if (sets.size() == 1) {
+			auto& s = sets[0];
+			Check("a preset changes only what it says", s.Use("steady PACE") && s.Now().request == R"("rate":4,"size":2)" && s.Now().temperature == 0.9 && s.Now().pauses == 1);
+			Check("a preset with several changes", s.Use("Wild") && s.Now().request == R"("rate":5,"size":2)" && s.Now().temperature == 1.5 && s.Now().pauses == 0.5F);
+			Check("a preset that does not exist", !s.Use("Other") && s.Now().name == "Wild");
+			maker::Settings kept;
+			kept.KeepPreset(s);
+			s.preset = 0;
+			kept.UsePresets(sets);
+			Check("the preset is remembered", s.Now().name == "Wild" && kept.presets.size() == 1);
+			s.preset = 0;
+			kept.KeepPreset(s);
+			Check("the first one is not written down", kept.presets.empty());
+		}
+		std::filesystem::remove_all(root / "sets");
 		const auto e = maker::Temporary() / "engine";
-		Check("the keys of a request", more({}).request == R"("normalize":true,"speaking_rate":4,"word":"4 of")" && !more({}).transcript && more({}).environment == "A_B=1" && more({}).Ready());
+		Check("the keys of a request", more({}).Now().request == R"("normalize":true,"speaking_rate":4,"word":"4 of")" && !more({}).transcript && more({}).environment == "A_B=1" && more({}).Ready());
 		Save(e / "model_specs" / "x_tts.json", "{}");
 		Check("an engine older than the model", more(e).problem.find("older") != std::string::npos);
 		Save(e / "model_specs" / "y_tts.json", "{}");

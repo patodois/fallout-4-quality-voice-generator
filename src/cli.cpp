@@ -14,7 +14,7 @@ namespace
 	constexpr const char* HELP = R"(Quality Voice Generator, command line
 
   check                              what is ready and what is missing
-  set   [--game <folder>] [--model <id>] [--run gpu|cpu] [--out <folder>]
+  set   [--game <folder>] [--model <id>] [--preset <name>] [--run gpu|cpu] [--out <folder>]
                                      remember a choice; the window uses the same ones
   models                             the voice models in the "models" folder
   characters [--find <text>]         who can speak
@@ -26,7 +26,7 @@ namespace
                                      make a new line; the first --line is the one the voice follows
   batch --file <list.tsv>            many at once: character, line, text and output file, separated by tabs
 
-  For make and batch: [--model <id>] [--run gpu|cpu] [--seed <number>] [--replace]
+  For make and batch: [--model <id>] [--preset <name>] [--run gpu|cpu] [--seed <number>] [--replace]
   Everywhere: [--game <folder>]
 )";
 
@@ -66,8 +66,8 @@ namespace
 	};
 	Arguments Read(int a_n, wchar_t** a_v)
 	{
-		static const std::map<std::string, std::string> TAKES{ { "check", "game" }, { "set", "game model run out" }, { "models", "game" }, { "characters", "game find" }, { "lines", "game character find limit" },
-			{ "original", "game character line out replace" }, { "make", "game character line text out model run seed replace" }, { "batch", "game file model run seed replace" } };
+		static const std::map<std::string, std::string> TAKES{ { "check", "game" }, { "set", "game model preset run out" }, { "models", "game" }, { "characters", "game find" }, { "lines", "game character find limit" },
+			{ "original", "game character line out replace" }, { "make", "game character line text out model preset run seed replace" }, { "batch", "game file model preset run seed replace" } };
 		Arguments r;
 		r.command = a_n > 1 ? text::Utf8(std::wstring_view(a_v[1])) : "help";
 		const auto takes = TAKES.find(r.command);
@@ -148,7 +148,15 @@ namespace
 				return Fail(3, "there is no folder models\\" + s.model + " with a model.ini");
 			}
 		}
+		s.UsePresets(models);
 		const auto* model = s.Choose(models);
+		if (a.Has("preset")) {
+			const auto m = std::find_if(models.begin(), models.end(), [&](const auto& x) { return &x == model; });
+			if (m == models.end() || !m->Use(a.Of("preset"))) {
+				return Fail(3, (model ? model->id : "this model") + " has no preset \"" + a.Of("preset") + "\"; the command \"models\" lists them");
+			}
+			s.KeepPreset(*m);
+		}
 		const auto exe = maker::EngineFile(s.game);
 		std::error_code ec;
 
@@ -160,8 +168,12 @@ namespace
 		}
 		if (a.command == "models") {
 			for (const auto& m : models) {
+				std::string presets;
+				for (const auto& p : m.presets) {
+					presets += (presets.empty() ? "" : ",") + Quotes(p.name);
+				}
 				Put("{\"id\":" + Quotes(m.id) + ",\"name\":" + Quotes(m.name) + ",\"chosen\":" + (&m == model ? "true" : "false") + ",\"ready\":" + (m.Ready() ? "true" : "false") + ",\"limit\":" + std::to_string(m.limit) +
-					",\"recordings\":" + std::to_string(m.recordings) + ",\"note\":" + Quotes(m.note) + ",\"page\":" + Quotes(m.page) + ",\"problem\":" + Quotes(m.problem) + "}");
+					",\"recordings\":" + std::to_string(m.recordings) + ",\"presets\":[" + presets + "],\"preset\":" + Quotes(m.Now().name) + ",\"note\":" + Quotes(m.note) + ",\"page\":" + Quotes(m.page) + ",\"problem\":" + Quotes(m.problem) + "}");
 			}
 			return models.empty() ? Fail(3, "the \"models\" folder beside the program is empty") : 0;
 		}
@@ -323,7 +335,7 @@ namespace
 				++wrong;
 				continue;
 			}
-			Put("{\"file\":" + Path(fs::absolute(jobs[i].out, ec)) + ",\"seconds\":" + Number(w.SecondsOf()) + ",\"took\":" + Number(static_cast<float>(GetTickCount64() - start) / 1000) + ",\"model\":" + Quotes(model->id) + ",\"run\":" + Quotes(card.index >= 0 ? "gpu" : "cpu") +
+			Put("{\"file\":" + Path(fs::absolute(jobs[i].out, ec)) + ",\"seconds\":" + Number(w.SecondsOf()) + ",\"took\":" + Number(static_cast<float>(GetTickCount64() - start) / 1000) + ",\"model\":" + Quotes(model->id) + ",\"preset\":" + Quotes(model->Now().name) + ",\"run\":" + Quotes(card.index >= 0 ? "gpu" : "cpu") +
 				",\"seed\":" + std::to_string(orders[i].seed) + "}");
 			std::fflush(stdout);
 		}

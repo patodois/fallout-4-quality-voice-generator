@@ -25,7 +25,7 @@ namespace
 	{
 		TAB = 100,  // and the number of the page
 		WHO_FIND = 201, WHO_LIST, LINE_FIND, LINE_LIST, PLAY_GAME, SAY, RUN_ON, MAKE, PLAY, FOLDER,
-		GAME_CHOOSE = 301, MODEL_LIST, MODEL_FOLDER, MODEL_PAGE, MODEL_AGAIN, OUT_CHOOSE, OUT_OPEN, START
+		GAME_CHOOSE = 301, MODEL_LIST, MODEL_FOLDER, MODEL_PAGE, MODEL_AGAIN, OUT_CHOOSE, OUT_OPEN, START, PRESET_LIST
 	};
 	constexpr UINT WM_LOADED = WM_APP + 1, WM_MADE = WM_APP + 2;
 	constexpr int WIDE = 940, TALL = 760;
@@ -35,7 +35,7 @@ namespace
 	constexpr COLORREF ACCENT = Shade(100), BACKGROUND = RGB(15, 18, 15), BOX = RGB(27, 32, 28), EDGE = RGB(58, 70, 60), TEXTS = Shade(100), CHOSEN = Shade(34), DARK = RGB(0, 14, 0);
 	constexpr COLORREF READING = RGB(245, 248, 245), READING_WEAK = RGB(214, 221, 214), DIM = RGB(128, 142, 128);  // what is read is white; green only shows where you are, what is chosen and what to press
 
-	HWND g_window, g_tab[kPages], g_who, g_whoFind, g_line, g_lineFind, g_lineNote, g_playGame, g_say, g_count, g_limit, g_run, g_make, g_play, g_state, g_game, g_gameNote, g_model, g_modelNote, g_modelPage, g_out, g_tips, g_firstGame, g_firstNote, g_firstVoice, g_start;
+	HWND g_window, g_tab[kPages], g_who, g_whoFind, g_line, g_lineFind, g_lineNote, g_playGame, g_say, g_count, g_limit, g_run, g_make, g_play, g_state, g_game, g_gameNote, g_model, g_preset, g_modelNote, g_modelPage, g_out, g_tips, g_firstGame, g_firstNote, g_firstVoice, g_start;
 	std::vector<HWND> g_page[kPages + 1];
 	Page g_here = kMake;
 	HFONT g_font, g_bold, g_title, g_strong;
@@ -160,6 +160,8 @@ namespace
 		} else if (a_d.CtlID == MODEL_LIST && a_d.itemID < g_models.size()) {
 			left = Wide(g_models[a_d.itemID].name);
 			right = g_models[a_d.itemID].Ready() ? L"" : L"not downloaded";
+		} else if (a_d.CtlID == PRESET_LIST && g_chosen && a_d.itemID < g_chosen->presets.size()) {
+			left = Wide(g_chosen->presets[a_d.itemID].name);
 		} else if (a_d.CtlID == RUN_ON) {
 			const bool card = g_card.index >= 0 && a_d.itemID == 0;
 			left = card ? L"GPU: " + Wide(g_card.name) : L"CPU";
@@ -516,6 +518,13 @@ namespace
 		const auto tips = g_chosen ? util::Read(maker::Program() / "models" / Wide(g_chosen->id) / "tips.txt") : std::nullopt;
 		Write(g_tips, tips ? Wide(*tips) : L"The folder of this model has no tips.txt.\n\nWhat helps in any model: choose a clean line of the game, spoken in the mood you want, between 3 and 12 seconds long. Punctuation is part of the acting. If a line does not come out right, make it again.");
 		Enable(g_modelPage, g_chosen && !g_chosen->page.empty());
+		SendMessageW(g_preset, CB_RESETCONTENT, 0, 0);
+		if (g_chosen) {
+			for (const auto& p : g_chosen->presets) {
+				SendMessageW(g_preset, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(Wide(p.name).c_str()));
+			}
+			SendMessageW(g_preset, CB_SETCURSEL, g_chosen->preset, 0);
+		}
 		SendMessageW(g_run, CB_RESETCONTENT, 0, 0);
 		if (g_card.index >= 0) {
 			SendMessageW(g_run, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>((L"GPU: " + Wide(g_card.name)).c_str()));
@@ -527,6 +536,7 @@ namespace
 	void ShowModels()
 	{
 		g_models = maker::Models(g_settings.game);
+		g_settings.UsePresets(g_models);
 		g_chosen = g_settings.Choose(g_models);
 		SendMessageW(g_model, CB_RESETCONTENT, 0, 0);
 		for (const auto& m : g_models) {
@@ -663,6 +673,14 @@ namespace
 				g_settings.Save();
 				ShowSetup();
 				ShowLines();
+			}
+			break;
+		case PRESET_LIST:
+			if (const auto i = static_cast<std::size_t>(SendMessageW(g_preset, CB_GETCURSEL, 0, 0)); a_what == CBN_SELCHANGE && g_chosen && i < g_chosen->presets.size()) {
+				auto& m = g_models[static_cast<std::size_t>(g_chosen - g_models.data())];
+				m.preset = i;
+				g_settings.KeepPreset(m);
+				g_settings.Save();
 			}
 			break;
 		case MODEL_FOLDER:
@@ -958,16 +976,18 @@ int WINAPI wWinMain(HINSTANCE a_i, HINSTANCE, PWSTR a_said, int)
 	g_gameNote = words(L"", A, 158, W, 46);
 	title(L"Voice model", A, 226, 500);
 	g_model = choice(A, 260, W, 31, MODEL_LIST);
-	g_modelNote = words(L"", A, 307, W, 46);
-	put(L"BUTTON", L"Models folder", BUTTON, A, 362, 150, 38, MODEL_FOLDER, g_font);
-	g_modelPage = put(L"BUTTON", L"Model page", BUTTON, A + 162, 362, 130, 38, MODEL_PAGE, g_font);
-	put(L"BUTTON", L"Look again", BUTTON, A + 304, 362, 130, 38, MODEL_AGAIN, g_font);
-	title(L"New lines are saved in", A, 440, 500);
-	g_out = words(L"", A + 8, 481, W - 288, 24, SS_PATHELLIPSIS);
-	put(L"BUTTON", L"Choose folder", BUTTON, A + W - 262, 474, 150, 38, OUT_CHOOSE, g_font);
-	put(L"BUTTON", L"Open", BUTTON, A + W - 100, 474, 100, 38, OUT_OPEN, g_font);
-	title(L"Before you share a line", A, 552, 500);
-	words(L"These voices belong to the actors and to the game. Say on your mod's page that its lines were made with AI, follow the rules of the site, and never use a voice to make it seem that a real person said something.", A, 588, W, 70);
+	words(L"Preset", A + 8, 308, 80, 24);
+	g_preset = choice(A + 90, 302, W - 90, 31, PRESET_LIST);
+	g_modelNote = words(L"", A, 349, W, 46);
+	put(L"BUTTON", L"Models folder", BUTTON, A, 402, 150, 38, MODEL_FOLDER, g_font);
+	g_modelPage = put(L"BUTTON", L"Model page", BUTTON, A + 162, 402, 130, 38, MODEL_PAGE, g_font);
+	put(L"BUTTON", L"Look again", BUTTON, A + 304, 402, 130, 38, MODEL_AGAIN, g_font);
+	title(L"New lines are saved in", A, 474, 500);
+	g_out = words(L"", A + 8, 515, W - 288, 24, SS_PATHELLIPSIS);
+	put(L"BUTTON", L"Choose folder", BUTTON, A + W - 262, 508, 150, 38, OUT_CHOOSE, g_font);
+	put(L"BUTTON", L"Open", BUTTON, A + W - 100, 508, 100, 38, OUT_OPEN, g_font);
+	title(L"Before you share a line", A, 580, 500);
+	words(L"These voices belong to the actors and to the game. Say on your mod's page that its lines were made with AI, follow the rules of the site, and never use a voice to make it seem that a real person said something.", A, 616, W, 70);
 
 	page = kWelcome;  // Choose folder is the fifth thing here, and where the keyboard starts
 	put(L"STATIC", L"WELCOME", SS_NOPREFIX, A, 60, W, 34, 0, g_strong);
@@ -983,7 +1003,7 @@ int WINAPI wWinMain(HINSTANCE a_i, HINSTANCE, PWSTR a_said, int)
 	for (const auto h : { g_who, g_line }) {
 		DarkScrollBars(h);
 	}
-	for (const auto h : { g_model, g_run }) {
+	for (const auto h : { g_model, g_preset, g_run }) {
 		COMBOBOXINFO ci{ sizeof(ci), {}, {}, 0, nullptr, nullptr, nullptr };
 		if (GetComboBoxInfo(h, &ci)) {
 			DarkScrollBars(ci.hwndList);

@@ -66,6 +66,7 @@ namespace maker
 	{
 		fs::path game, out;
 		std::string model;
+		std::map<std::string, std::string> presets;  // of each model, when it is not the first
 		bool gpu{ true };
 
 		void Read()
@@ -75,6 +76,12 @@ namespace maker
 			out = p["out"].empty() ? Personal() : fs::path(text::Wide(p["out"]));
 			model = p["model"];
 			gpu = p["run"] != "cpu";
+			constexpr std::string_view PRESET = "preset.";
+			for (const auto& [k, v] : p) {
+				if (k.starts_with(PRESET) && !v.empty()) {
+					presets[k.substr(PRESET.size())] = v;
+				}
+			}
 			if (game.empty()) {
 				game = Guess();
 			}
@@ -85,6 +92,9 @@ namespace maker
 			fs::create_directories(Personal(), ec);
 			std::ofstream f(Personal() / "settings.ini", std::ios::binary | std::ios::trunc);
 			f << "; Quality Voice Generator\ngame = " << text::Utf8(game.wstring()) << "\nout = " << text::Utf8(out.wstring()) << "\nmodel = " << model << "\nrun = " << (gpu ? "gpu" : "cpu") << "\n";
+			for (const auto& [k, v] : presets) {
+				f << "preset." << k << " = " << v << "\n";
+			}
 			return static_cast<bool>(f);
 		}
 		// Installed as a mod, the program is inside the game's Data. If not, the game says where it is.
@@ -105,6 +115,23 @@ namespace maker
 				}
 			}
 			return {};
+		}
+		void KeepPreset(const engine::Model& a_m)
+		{
+			if (a_m.preset) {
+				presets[text::Lower(a_m.id)] = a_m.Now().name;
+			} else {
+				presets.erase(text::Lower(a_m.id));
+			}
+		}
+		// Each model with the preset chosen for it. One that is gone becomes the first.
+		void UsePresets(std::vector<engine::Model>& a_all) const
+		{
+			for (auto& m : a_all) {
+				if (const auto i = presets.find(text::Lower(m.id)); i != presets.end()) {
+					m.Use(i->second);
+				}
+			}
 		}
 		// The chosen model; if it is gone, the first that is ready.
 		const engine::Model* Choose(const std::vector<engine::Model>& a_all) const

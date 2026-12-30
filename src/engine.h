@@ -18,19 +18,38 @@ namespace engine
 	namespace fs = std::filesystem;
 
 	// ------------------------------------------------------------ models: one folder each, with a model.ini. See docs/MODELS.md.
+	// A ready-made set of choices for a model: "preset.1 = Steady pace | request.speaking_rate = 4". The first one, Standard, is the file as it is.
+	struct Preset
+	{
+		std::string name, request;  // request: the "request." keys, as the inside of a JSON object
+		double temperature{ 0 }, topP{ 0 };  // 0 = what the engine does by itself
+		float pauses{ 1 };
+	};
 	struct Model
 	{
 		std::string id, name, note, page, family, options, problem;  // problem: why it cannot be used now; empty = ready
 		fs::path file;
 		std::size_t limit{ 200 };
 		int recordings{ 1 };
-		float shortest{ 0.8F }, longest{ 15 }, pauses{ 1 };
-		double temperature{ 0 }, topP{ 0 };  // 0 = what the engine does by itself
+		float shortest{ 0.8F }, longest{ 15 };
+		std::vector<Preset> presets{ { "Standard", {} } };  // never empty
+		std::size_t preset{ 0 };
 		bool transcript{ true };             // whether it wants to know what the game line says
-		std::string request;                 // the "request." keys, as the inside of a JSON object
 		std::string environment;             // NAME=VALUE, for the engine alone
 		std::string needs;                   // another file of the engine folder it cannot do without; its folder goes in the engine's PATH
 		bool Ready() const { return problem.empty(); }
+		const Preset& Now() const { return presets[preset]; }
+		// False = there is no preset with this name, and the choice stays as it was.
+		bool Use(const std::string& a_name)
+		{
+			for (std::size_t i = 0; i < presets.size(); ++i) {
+				if (text::Lower(presets[i].name) == text::Lower(a_name)) {
+					preset = i;
+					return true;
+				}
+			}
+			return false;
+		}
 	};
 
 	// Numbers, true and false go as they are; anything else goes between quotes.
@@ -40,6 +59,26 @@ namespace engine
 		const auto n = std::strtod(a_v.c_str(), &end);
 		const bool plain = !a_v.empty() && !*end && std::isfinite(n) && a_v.find_first_not_of("0123456789.-") == a_v.npos;
 		return plain || a_v == "true" || a_v == "false" ? a_v : text::Quotes(a_v);
+	}
+
+	inline double Number(text::Pairs& a_p, const char* a_k, double a_else, double a_min, double a_max)
+	{
+		const auto& t = a_p[a_k];
+		return t.empty() ? a_else : std::clamp(std::strtod(t.c_str(), nullptr), a_min, a_max);
+	}
+	inline Preset ReadPreset(const std::string& a_name, text::Pairs a_p)
+	{
+		Preset r{ a_name, {} };
+		constexpr std::string_view REQUEST = "request.";
+		for (const auto& [k, v] : a_p) {
+			if (k.starts_with(REQUEST) && k.size() > REQUEST.size() && !v.empty()) {
+				r.request += (r.request.empty() ? "" : ",") + text::Quotes(k.substr(REQUEST.size())) + ":" + Json(v);
+			}
+		}
+		r.temperature = Number(a_p, "temperature", 0, 0, 5);
+		r.topP = Number(a_p, "top_p", 0, 0, 1);
+		r.pauses = static_cast<float>(Number(a_p, "pauses", 100, 0, 100)) / 100;
+		return r;
 	}
 
 	inline Model ReadModel(const fs::path& a_folder, const std::vector<fs::path>& a_elsewhere)
@@ -55,23 +94,27 @@ namespace engine
 		m.transcript = text::Lower(p["transcript"]) != "no";
 		m.environment = p["environment"];
 		m.needs = p["needs"];
-		constexpr std::string_view REQUEST = "request.";
-		for (const auto& [k, v] : p) {
-			if (k.starts_with(REQUEST) && k.size() > REQUEST.size() && !v.empty()) {
-				m.request += (m.request.empty() ? "" : ",") + text::Quotes(k.substr(REQUEST.size())) + ":" + Json(v);
+		m.presets = { ReadPreset("Standard", p) };
+		for (int i = 1; i < 10; ++i) {
+			const auto& t = p["preset." + std::to_string(i)];
+			const auto bar = t.find('|');
+			const auto name = text::Tidy(t.substr(0, bar));
+			if (bar == t.npos || name.empty()) {
+				continue;
 			}
+			auto changes = t.substr(bar + 1);
+			std::replace(changes.begin(), changes.end(), ',', '\n');
+			auto with = p;
+			for (const auto& [k, v] : text::ReadPairs(changes)) {
+				with[k] = v;
+			}
+			m.presets.push_back(ReadPreset(name, std::move(with)));
 		}
-		const auto number = [&](const char* a_k, double a_else, double a_min, double a_max) {
-			const auto& t = p[a_k];
-			return t.empty() ? a_else : std::clamp(std::strtod(t.c_str(), nullptr), a_min, a_max);
-		};
+		const auto number = [&](const char* a_k, double a_else, double a_min, double a_max) { return Number(p, a_k, a_else, a_min, a_max); };
 		m.limit = static_cast<std::size_t>(number("limit", 200, 20, 2000));
 		m.recordings = static_cast<int>(number("recordings", 1, 1, 5));
 		m.shortest = static_cast<float>(number("shortest", 0.8, 0.3, 30));
 		m.longest = static_cast<float>(number("longest", 15, 1, 60));
-		m.temperature = number("temperature", 0, 0, 5);
-		m.topP = number("top_p", 0, 0, 1);
-		m.pauses = static_cast<float>(number("pauses", 100, 0, 100)) / 100;
 		const auto file = p["file"];
 		std::error_code ec;
 		if (file.empty() || m.family.empty() || m.family.find_first_of("\" ") != m.family.npos) {
@@ -236,7 +279,8 @@ namespace engine
 	{
 		auto b = "{\"model\":\"voice\",\"input\":" + text::Quotes(a_text) + ",\"response_format\":\"wav\",\"seed\":" + std::to_string(a_seed);
 		const auto path = [](const Recording& r) { return text::Quotes(text::Utf8(r.wav.wstring())); };
-		auto options = a_m.request;
+		const auto& preset = a_m.Now();
+		auto options = preset.request;
 		if (a_from.size() > 1) {
 			// The main one last: it is the one the model follows most closely. The others go before it in the order they were chosen.
 			std::string l;
@@ -255,12 +299,12 @@ namespace engine
 			b += ",\"options\":{" + options + "}";
 		}
 		char n[40]{};
-		if (a_m.temperature > 0) {
-			std::snprintf(n, sizeof(n), ",\"temperature\":%.2f", a_m.temperature);
+		if (preset.temperature > 0) {
+			std::snprintf(n, sizeof(n), ",\"temperature\":%.2f", preset.temperature);
 			b += n;
 		}
-		if (a_m.topP > 0) {
-			std::snprintf(n, sizeof(n), ",\"top_p\":%.2f", a_m.topP);
+		if (preset.topP > 0) {
+			std::snprintf(n, sizeof(n), ",\"top_p\":%.2f", preset.topP);
 			b += n;
 		}
 		return b + "}";
@@ -369,7 +413,7 @@ namespace engine
 			}
 			util::Rate(w, 44100);
 			util::Level(w);
-			util::Pauses(w, a_m.pauses);
+			util::Pauses(w, a_m.Now().pauses);
 			return w;
 		}
 

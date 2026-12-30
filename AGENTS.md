@@ -24,7 +24,7 @@ To remove it, delete the folder and `Documents\Quality Voice Generator`. Look in
 | Command | What it does |
 |---|---|
 | `check` | What is ready and what is missing, the name of the graphics card, the model and its limit |
-| `set [--game <folder>] [--model <id>] [--run gpu\|cpu] [--out <folder>]` | Remembers a choice. The window uses the same ones |
+| `set [--game <folder>] [--model <id>] [--preset <name>] [--run gpu\|cpu] [--out <folder>]` | Remembers a choice. The window uses the same ones |
 | `models` | The models in the `models` folder, and which can be used |
 | `characters [--find <text>]` | Who can speak. `character` is the name to use in the other commands |
 | `lines --character <name> [--find <text>] [--limit <n>]` | The game's lines of that character, with their words and length |
@@ -32,7 +32,7 @@ To remove it, delete the folder and `Documents\Quality Voice Generator`. Look in
 | `make --character <name> --line <id> [--line <id>] --text <text> [--out <file.wav>]` | Makes a line. The first `--line` is the one the voice follows most closely |
 | `batch --file <list.tsv>` | Many at once: character, line, text and output file, separated by tabs. Several lines in the second column are separated by spaces |
 
-`make` and `batch` also take `--model`, `--run`, `--seed <number>` and `--replace`. Every command takes `--game`.
+`make` and `batch` also take `--model`, `--preset`, `--run`, `--seed <number>` and `--replace`. Every command takes `--game`.
 
     QualityVoiceGeneratorCli.exe characters --find piper
     QualityVoiceGeneratorCli.exe lines --character NPCFPiper --find "sorry" --limit 10
@@ -58,7 +58,7 @@ With VoXtream3, give a single `--line` of 3 to 15 seconds, chosen by its mood. I
 
 ## Changing the model
 
-`QualityVoiceGeneratorCli.exe set --model <id>`, with an `id` of `models`: `audio8-realistic` or `voxtream3`. `make` and `batch` take `--model` for one time only. The pace and the other settings are in the `model.ini` of each, explained in `docs/MODELS.md`. To add one, follow `docs/MODELS.md`: a folder, a `model.ini`, and a limit that was **measured**, never copied from the page of the model.
+`QualityVoiceGeneratorCli.exe set --model <id>`, with an `id` of `models`: `audio8-realistic` or `voxtream3`. `make` and `batch` take `--model` for one time only. `--preset <name>` chooses a ready-made set of choices, such as the steady pace of VoXtream3; the command `models` lists the presets of each. The other settings are in the `model.ini` of each, explained in `docs/MODELS.md`. To add one, follow `docs/MODELS.md`: a folder, a `model.ini`, and a limit that was **measured**, never copied from the page of the model.
 
 ## Do not
 
