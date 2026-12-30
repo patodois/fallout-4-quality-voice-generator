@@ -19,18 +19,31 @@ You need only one. It is also [on Nexus Mods](https://www.nexusmods.com/fallout4
 
 ![The window](docs/window.png)
 
+## The two voice models
+
+| | **Audio8** | **VoXtream3** |
+|---|---|---|
+| **For whom** | Almost everyone: it is the recommended one | Long lines, many lines, or a weak graphics card |
+| **Emotion** | More: its voice moves more | Steadier |
+| **Game lines it follows** | Up to 3 | 1 |
+| **Longest text** | 220 characters | 400 characters |
+| **7 seconds of speech, on a Radeon RX 6700 XT** | About 6 seconds | **1.3 seconds** |
+| **Size** | 1.4 GB | 0.9 GB |
+| **Commercial use** | Allowed | **Not allowed** |
+| **How to get it** | It comes in the full version | [One more download](#adding-voxtream3) |
+
 ## What you need
 
 | | |
 |---|---|
 | **Windows** | 10 or 11, 64 bits |
 | **Fallout 4** | For PC, with its English voices. The DLCs are read too. Tested with version 1.10.163 |
-| **Free space** | 1.5 GB, for the voice engine and the voice model |
+| **Free space** | 1.5 GB, for the voice engine and the recommended voice model. The second model takes 0.9 GB more |
 | **Graphics card** | Optional. Any with Vulkan makes it quicker. Without one it runs on the processor |
 
 ### How long a line takes
 
-Times we measured with the model that comes with the program. Each line is made whole, without streaming:
+Times we measured with Audio8. Each line is made whole, without streaming:
 
 | Runs on | Length of the new line | Time to make it |
 |---|---|---|
@@ -41,6 +54,14 @@ Times we measured with the model that comes with the program. Each line is made 
 | Core i5-13400F, following three game lines | 6.1 seconds | **30 seconds** |
 
 The first line also opens the model: about 3 seconds more on the card, 6 on the processor. The times of the card come from the *Full AI Companions* mod, which uses the same model and engine, with the game open.
+
+And with VoXtream3, in this program:
+
+| Runs on | Length of the new line | Time to make it |
+|---|---|---|
+| Radeon RX 6700 XT | 6.2 seconds | **1.1 seconds** |
+| Radeon RX 6700 XT | 7.4 seconds | **1.4 seconds** |
+| Core i5-13400F | 7.7 seconds | **16 seconds** |
 
 ### Streaming: near real-time voices inside a mod
 
@@ -75,7 +96,7 @@ For *Just the tool*:
 
 | Download | Where to put it |
 |---|---|
-| **Engine:** `audio-v0.9.9-bin-windows-x64-vulkan-portable.zip` (59 MB), from [audio.cpp 0.9.9](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.9) | Unzip everything into a folder called `engine`, beside the program |
+| **Engine:** `audio-v0.9.10-preview-bin-windows-x64-vulkan-portable.zip` (60 MB), from [audio.cpp 0.9.10](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.10-preview) | Unzip everything into a folder called `engine`, beside the program |
 | **Model:** [`audio8-tts-realistic-0.6b-q8_0.gguf`](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF/blob/main/audio8-tts-realistic-0.6b-q8_0.gguf) (1.4 GB) | `models\audio8-realistic` |
 
 Prefer not to do it by hand? `get-voice.bat`, in the program's folder, does both steps and checks the files.
@@ -90,20 +111,43 @@ The program is new and not signed, so Windows may say that it does not know it. 
 
 ![The first screen](docs/first-time.png)
 
+### Adding VoXtream3
+
+It works with either download.
+
+| Step | What to do |
+|---|---|
+| **1** | Close the program |
+| **2** | Open `get-voxtream3.bat`, in the program's folder. It downloads what is missing, checks it, and ends with `READY` |
+| **3** | Open the program and choose **VoXtream3** in **Setup** |
+
+| What it downloads | Size | From |
+|---|---|---|
+| The model | 0.9 GB | [Hugging Face](https://huggingface.co/audio-cpp/audio.cpp-gguf/tree/main/VoXtream3-GGUF) |
+| eSpeak NG, which turns text into sounds for it | 13 MB | [Its own page](https://github.com/espeak-ng/espeak-ng/releases/tag/1.52.0) |
+| The engine, only if yours is older | 60 MB | [audio.cpp](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.10-preview) |
+
+| Its license | |
+|---|---|
+| **Not for commercial use** | It is [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). If your mod earns money in any way, use Audio8 |
+| **Not without consent** | Its authors forbid making someone's speech without their consent. This program did not ask the actors of the game: that is up to you |
+
+Prefer to do it by hand? [Here is how](docs/MODELS.md#installing-voxtream3-by-hand).
+
 ## Making a line
 
 | Step | What to do |
 |---|---|
 | **1. Who speaks** | Type a name, such as *Piper* |
 | **2. The game lines to follow** | Search for a word, click a line and press **Hear the original**. Ctrl+click adds up to two more, and they stay while you search for the next one. [Which ones to pick](#how-to-get-the-emotion-you-want) |
-| **3. What they say** | Write the new line, up to **220 characters** |
+| **3. What they say** | Write the new line, up to **220 characters** with Audio8, or 400 with VoXtream3 |
 | **Make line** | Choose your graphics card or the processor beside the button, and press it |
 
 The files go to `Documents\Quality Voice Generator`, one folder per character.
 
 ## How to get the emotion you want
 
-**Recommended: three game lines, in this order.**
+**With Audio8, we recommend three game lines, in this order.** VoXtream3 follows only one: choose it by its mood.
 
 | Click | Which line | What it does |
 |---|---|---|
@@ -125,14 +169,18 @@ We chose this by ear and by measure, with Codsworth. Then we checked the words w
 | What does not work | Why |
 |---|---|
 | Marks such as `[laugh]`, `[whisper]` or `(angry)` | We measured ten of them: they change the voice no more than a nonsense `[banana]` |
-| More than 220 characters | Words get lost. Split the text in two |
+| More text than the limit | Words get lost. Split the text in two |
 | Other languages | It was only tested in English |
 
 The **Tips** tab shows this inside the program, for the model you are using.
 
 ## Using another voice model
 
-Open **Setup** and choose it in the list. To add one to the list, see [how to add a model](docs/MODELS.md).
+| You want | Do this |
+|---|---|
+| To change models | Choose it in **Setup** |
+| To change the pace, or how much each take varies | [What each setting does](docs/MODELS.md#settings) |
+| To add a model of your own | [How to add one](docs/MODELS.md#adding-a-model) |
 
 ## Before you share
 
@@ -150,7 +198,7 @@ These voices belong to the actors who recorded them and to the owner of the game
 |---|---|
 | **Which voices does it find?** | Every voice that speaks in the game and its official add-ons: 617 voices and more than 143,000 lines with all the DLCs |
 | **What is left out?** | What has no words to copy, such as barks and beeps, very short lines such as a lone "Damn!", and voices from other mods |
-| **Does it need the internet?** | No. Only `get-voice.bat` downloads anything, and only when you run it |
+| **Does it need the internet?** | No. Only `get-voice.bat` and `get-voxtream3.bat` download anything, and only when you run them |
 | **Does it change my game or my saves?** | No. It only reads the game's files |
 | **The graphics card ran out of memory** | Close the game, or choose CPU |
 | **My antivirus complained** | The program is new and not signed. All of its code is here, and you can [build it yourself](docs/BUILDING.md) |
@@ -182,7 +230,9 @@ The program reads the lines from the `.esm` files, their words from the string t
 | | By | License |
 |---|---|---|
 | [Audio8 TTS Realistic 0.6B](https://huggingface.co/Edge0/Audio8-TTS-Realistic-0.6b), the voice model | Edge0. [Converted](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF) by the audio.cpp project | Apache 2.0 |
-| [audio.cpp](https://github.com/0xShug0/audio.cpp) 0.9.9, the voice engine | ShugoAI | Apache 2.0 |
+| [VoXtream3](https://huggingface.co/herimor/voxtream3), the second voice model. It does not come with the program | Nikita Torgashov, Gustav Eje Henter and Gabriel Skantze. [Converted](https://huggingface.co/audio-cpp/audio.cpp-gguf) by the audio.cpp project | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): not for commercial use |
+| [eSpeak NG](https://github.com/espeak-ng/espeak-ng) 1.52.0, used by VoXtream3. It does not come with the program | Its contributors | GPL-3.0 |
+| [audio.cpp](https://github.com/0xShug0/audio.cpp) 0.9.10, the voice engine | ShugoAI | Apache 2.0 |
 | This program | patodois | [GPL-3.0](LICENSE) |
 
 The drawing of the cover was made with AI. No recording of the game comes with this program.

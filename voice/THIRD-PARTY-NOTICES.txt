@@ -19,7 +19,7 @@ The model architecture is inspired by the DualAR design used in Fish Audio
 S2 Pro.
 
 ==============================================================================
-audio.cpp 0.9.9: audiocpp_server.exe, the ggml files and model_specs
+audio.cpp 0.9.10-preview: audiocpp_server.exe, the ggml files and model_specs
 https://github.com/0xShug0/audio.cpp
 Copyright 2026 ShugoAI LLC
 License: Apache License 2.0, at the end of this file

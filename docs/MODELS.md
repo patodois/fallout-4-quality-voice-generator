@@ -2,7 +2,37 @@
 
 The program runs any voice model that [audio.cpp](https://github.com/0xShug0/audio.cpp) runs and that can copy a voice from a recording. Each one is a folder inside `models`. Once the folder is there, changing models is one choice in **Setup**, or `QualityVoiceGeneratorCli.exe set --model <folder name>`.
 
-## The one that comes with it
+## Settings
+
+Each model has its own `model.ini`. In the program: **Setup**, **Models folder**, the folder of the model, `model.ini`. Change it in Notepad, save, and open the program again.
+
+| Setting | Audio8 | VoXtream3 | What it does |
+|---|---|---|---|
+| `temperature` | 1.8 | 0.9 | How much each take varies. Higher acts more, and makes more mistakes |
+| `top_p` | 0.95 | not set | How many options it considers. Close to 1, `temperature` works in full |
+| `pauses` | 35 | 100 | How much of each long silence stays, in percent |
+| `recordings` | 3 | 1 | How many game lines it follows. Do not go over 3 with Audio8, or over 1 with VoXtream3 |
+| `limit` | 220 | 400 | The longest text. Past it, words get lost |
+| `request.speaking_rate` | does not have it | 4 | Syllables per second. 3 is slower, 5 is quicker, 0 lets the model choose |
+| `request.guidance_scale` | does not have it | 2 | How strictly it follows the text and the voice together |
+| `request.acoustic_guidance_scale` | does not have it | 2 | The same, only for the sound of the voice |
+| `request.mog_guidance_scale` | does not have it | 2 | The same, only for the finest details of the sound |
+
+What we heard and measured with VoXtream3, one change at a time, in the voices of Nick, Piper and Codsworth:
+
+| Change | Lines with a wrong word, of 9 |
+|---|---|
+| Nothing changed (`speaking_rate` 0) | 0 |
+| `temperature` 0.6 | 0 |
+| `temperature` 1.2 | 2 |
+| `guidance_scale` 3 | 0 |
+| `acoustic_guidance_scale` 3 | 1 |
+| `mog_guidance_scale` 3 | 0 |
+| `speaking_rate` 4 | 2 |
+
+We preferred `speaking_rate` 4 by ear, so it is the one that comes set. In a second test with it, 22 of 24 longer lines were right, and the other two only had one extra word. If words come out wrong too often, use 0.
+
+## The recommended one: Audio8
 
 | | |
 |---|---|
@@ -21,9 +51,39 @@ What we measured with it:
 - **Pauses:** it stops for longer than the actors do, so the program keeps only 35% of each long silence.
 - **Language:** it was only tested in English. The authors list others.
 
+## The second one: VoXtream3
+
+| | |
+|---|---|
+| Folder | `models/voxtream3` |
+| Model | [VoXtream3](https://huggingface.co/herimor/voxtream3), by Nikita Torgashov, Gustav Eje Henter and Gabriel Skantze |
+| File | [`voxtream3-q8_0.gguf`](https://huggingface.co/audio-cpp/audio.cpp-gguf/blob/main/VoXtream3-GGUF/voxtream3-q8_0.gguf), 0.9 GB |
+| SHA-256 | `573e7cbc0d1820256a3ae36313ca15669745500113a6bfcd737bcfcb2aaaaaaf` |
+| License | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): **not for commercial use**. Its authors also forbid making someone's speech without their consent |
+
+What we measured with it:
+
+- **Text:** up to 400 characters no word was lost or changed. At 450 words began to get lost, and at 600 the engine closed.
+- **Game lines at once:** one. Its authors ask for 3 to 15 seconds.
+- **Language:** it was only tested in English here. The authors list 80.
+- **Radeon cards:** without `GGML_VK_DISABLE_F16=1`, one refused 8 of 24 recordings. `model.ini` already sets it.
+
+### Installing VoXtream3 by hand
+
+`get-voxtream3.bat` does all of this. By hand:
+
+| Step | What to do |
+|---|---|
+| **1. Engine** | It has to be [audio.cpp 0.9.10](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.10-preview) or newer, `audio-v0.9.10-preview-bin-windows-x64-vulkan-portable.zip`. Unzip it into `engine`, over the old one |
+| **2. eSpeak NG** | Install `espeak-ng.msi` from [its page](https://github.com/espeak-ng/espeak-ng/releases/tag/1.52.0). Copy `libespeak-ng.dll` from `C:\Program Files\eSpeak NG` to a new folder `engine\espeak`. Then you can uninstall it |
+| **3. Model** | Put [`voxtream3-q8_0.gguf`](https://huggingface.co/audio-cpp/audio.cpp-gguf/blob/main/VoXtream3-GGUF/voxtream3-q8_0.gguf) in `models\voxtream3` |
+| **4. Program** | Press **Look again** in **Setup**, and choose **VoXtream3** |
+
+eSpeak NG is free software (GPL-3.0). Its code is on [the same page](https://github.com/espeak-ng/espeak-ng/tree/1.52.0).
+
 ## Adding a model
 
-1. **Choose one.** The [model list of audio.cpp](https://github.com/0xShug0/audio.cpp/tree/v0.9.9/docs/models) says which can clone a voice, and [this page](https://huggingface.co/audio-cpp) has the files already converted. Read the license: some forbid sharing or selling what they make.
+1. **Choose one.** The [model list of audio.cpp](https://github.com/0xShug0/audio.cpp/tree/v0.9.10-preview/docs/models) says which can clone a voice, and [this page](https://huggingface.co/audio-cpp) has the files already converted. Read the license: some forbid sharing or selling what they make.
 2. **Make a folder** inside `models`, with a short name and no spaces, such as `models/my-model`.
 3. **Put the `.gguf` file in it.**
 4. **Write `model.ini`** beside it, starting from this:
@@ -55,6 +115,10 @@ What we measured with it:
 | `size` | not checked | The size of the file in bytes, to notice a download that stopped halfway |
 | `also` | none | Another name the same file may have in the voice folder of the *Full AI Companions* mod. Needs `size` |
 | `options` | none | Anything else for the command line of the engine, as its own page describes |
+| `request.` and a name | none | Any option the model takes in each request, such as `request.speaking_rate = 4`. The names are in its file of `engine/model_specs` |
+| `transcript` | yes | `no` for a model that does not accept the words of the game line |
+| `needs` | none | Another file it cannot do without, inside `engine`. Its folder goes in the engine's `PATH` |
+| `environment` | none | One `NAME=VALUE` for the engine alone |
 
 ### Measuring the limit
 
@@ -67,11 +131,13 @@ The number in the page of a model is rarely the one that works. To find it:
 
 Do the same for `recordings`, if the model takes more than one.
 
-If the program says that the engine closed while opening the model, `family` is wrong or the file is damaged.
+If the program says that the engine is older than the model, `engine/model_specs` has no file for its `family`: get a newer engine.
+
+If it says that the engine closed while opening the model, `family` is wrong or the file is damaged.
 
 ## Streaming
 
-This program always asks for the whole line. To use the same engine and model with streaming in a project of your own:
+This program always asks for the whole line. To use the same engine and Audio8 with streaming in a project of your own:
 
 | Where | What |
 |---|---|
@@ -80,3 +146,12 @@ This program always asks for the whole line. To use the same engine and model wi
 | What comes back | Raw sound with no header: mono, 16 bits, 44,100 Hz, in pieces of about half a second |
 
 On a processor the line is made slower than it is spoken, so playing from the first piece leaves gaps. Hold the start until what is left can be made in time. The numbers are in the [README](../README.md#streaming-near-real-time-voices-inside-a-mod).
+
+With VoXtream3:
+
+| Where | What |
+|---|---|
+| Starting `audiocpp_server.exe` | `--mode streaming`, with `GGML_VK_DISABLE_F16=1` and the eSpeak NG folder in `PATH` |
+| In the request | The same as above |
+| What comes back | The same, at 24,000 Hz |
+| First sound, on a Radeon RX 6700 XT | 0.13 seconds, against 1.25 with Audio8 measured the same way |

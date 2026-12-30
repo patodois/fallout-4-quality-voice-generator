@@ -1,0 +1,11 @@
+Click one game line, said in the mood you want. This model follows only one, and copies its voice, mood and loudness.
+
+The best line to follow has 3 to 15 seconds, a single mood, and no scream or effect in the middle.
+
+Every line comes out at the same steady pace: 4 syllables per second. To change it, open Models folder in Setup, then voxtream3, then model.ini, and change request.speaking_rate. 5 is quicker, 3 is slower, 0 lets the model choose.
+
+Not quite right? Press Make line again. Each time the same text comes out a little different. In our tests about one take in ten had a small extra word, so listen before you use it.
+
+For more emotion, use Audio8: it follows three game lines at once, and its voice moves more.
+
+This model is NOT for commercial use, and its authors forbid making someone's speech without their consent.

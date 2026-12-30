@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <functional>
+#include <cmath>
 #include <mutex>
 #include <vector>
 #include <winhttp.h>
@@ -25,8 +26,21 @@ namespace engine
 		int recordings{ 1 };
 		float shortest{ 0.8F }, longest{ 15 }, pauses{ 1 };
 		double temperature{ 0 }, topP{ 0 };  // 0 = what the engine does by itself
+		bool transcript{ true };             // whether it wants to know what the game line says
+		std::string request;                 // the "request." keys, as the inside of a JSON object
+		std::string environment;             // NAME=VALUE, for the engine alone
+		std::string needs;                   // another file of the engine folder it cannot do without; its folder goes in the engine's PATH
 		bool Ready() const { return problem.empty(); }
 	};
+
+	// Numbers, true and false go as they are; anything else goes between quotes.
+	inline std::string Json(const std::string& a_v)
+	{
+		char* end = nullptr;
+		const auto n = std::strtod(a_v.c_str(), &end);
+		const bool plain = !a_v.empty() && !*end && std::isfinite(n) && a_v.find_first_not_of("0123456789.-") == a_v.npos;
+		return plain || a_v == "true" || a_v == "false" ? a_v : text::Quotes(a_v);
+	}
 
 	inline Model ReadModel(const fs::path& a_folder, const std::vector<fs::path>& a_elsewhere)
 	{
@@ -38,6 +52,15 @@ namespace engine
 		m.page = p["page"].starts_with("https://") ? p["page"] : "";
 		m.family = p["family"];
 		m.options = p["options"];
+		m.transcript = text::Lower(p["transcript"]) != "no";
+		m.environment = p["environment"];
+		m.needs = p["needs"];
+		constexpr std::string_view REQUEST = "request.";
+		for (const auto& [k, v] : p) {
+			if (k.starts_with(REQUEST) && k.size() > REQUEST.size() && !v.empty()) {
+				m.request += (m.request.empty() ? "" : ",") + text::Quotes(k.substr(REQUEST.size())) + ":" + Json(v);
+			}
+		}
 		const auto number = [&](const char* a_k, double a_else, double a_min, double a_max) {
 			const auto& t = p[a_k];
 			return t.empty() ? a_else : std::clamp(std::strtod(t.c_str(), nullptr), a_min, a_max);
@@ -76,14 +99,27 @@ namespace engine
 		m.problem = fs::exists(m.file, ec) ? "The file " + file + " is not complete. Download it again." : "The file " + file + " is not in models\\" + m.id + " yet.";
 		return m;
 	}
-	// The ready ones first, then by name.
-	inline std::vector<Model> ReadModels(const fs::path& a_models, const std::vector<fs::path>& a_elsewhere = {})
+	// What is missing in this engine for this model. Empty = nothing.
+	inline std::string EngineProblem(const Model& a_m, const fs::path& a_engine)
+	{
+		std::error_code ec;
+		const auto specs = a_engine / "model_specs";
+		if (fs::exists(specs, ec) && !fs::exists(specs / text::Wide(a_m.family + ".json"), ec)) {
+			return "This voice engine is older than this model.";
+		}
+		return !a_m.needs.empty() && !fs::exists(a_engine / text::Wide(a_m.needs), ec) ? "The file " + a_m.needs + " is not in the \"engine\" folder." : "";
+	}
+	// The ready ones first, then by name. a_engine: the folder of the engine, when there is one.
+	inline std::vector<Model> ReadModels(const fs::path& a_models, const std::vector<fs::path>& a_elsewhere = {}, const fs::path& a_engine = {})
 	{
 		std::vector<Model> r;
 		std::error_code ec;
 		for (const auto& d : fs::directory_iterator(a_models, ec)) {
 			if (std::error_code e; fs::exists(d.path() / "model.ini", e)) {
 				r.push_back(ReadModel(d.path(), a_elsewhere));
+				if (r.back().Ready() && !a_engine.empty()) {
+					r.back().problem = EngineProblem(r.back(), a_engine);
+				}
 			}
 		}
 		std::sort(r.begin(), r.end(), [](const Model& a, const Model& b) { return std::pair(!a.Ready(), a.name) < std::pair(!b.Ready(), b.name); });
@@ -200,6 +236,7 @@ namespace engine
 	{
 		auto b = "{\"model\":\"voice\",\"input\":" + text::Quotes(a_text) + ",\"response_format\":\"wav\",\"seed\":" + std::to_string(a_seed);
 		const auto path = [](const Recording& r) { return text::Quotes(text::Utf8(r.wav.wstring())); };
+		auto options = a_m.request;
 		if (a_from.size() > 1) {
 			// The main one last: it is the one the model follows most closely. The others go before it in the order they were chosen.
 			std::string l;
@@ -207,9 +244,15 @@ namespace engine
 				const auto& r = a_from[i % a_from.size()];
 				l += (l.empty() ? "[" : ",") + ("{\"audio\":" + path(r)) + ",\"text\":" + text::Quotes(r.says) + "}";
 			}
-			b += ",\"options\":{\"multi_reference_cond\":" + text::Quotes(l + "]") + "}";
+			options += (options.empty() ? "" : ",") + ("\"multi_reference_cond\":" + text::Quotes(l + "]"));
 		} else {
-			b += ",\"voice_ref\":" + path(a_from.front()) + ",\"reference_text\":" + text::Quotes(a_from.front().says);
+			b += ",\"voice_ref\":" + path(a_from.front());
+			if (a_m.transcript) {
+				b += ",\"reference_text\":" + text::Quotes(a_from.front().says);
+			}
+		}
+		if (!options.empty()) {
+			b += ",\"options\":{" + options + "}";
 		}
 		char n[40]{};
 		if (a_m.temperature > 0) {
@@ -221,6 +264,36 @@ namespace engine
 			b += n;
 		}
 		return b + "}";
+	}
+
+	// The variables of this program, plus one, and with one more folder at the start of PATH. As CreateProcess wants them.
+	inline std::wstring Environment(const std::wstring& a_one, const std::wstring& a_folder)
+	{
+		std::vector<std::wstring> all;
+		const auto is = [](const std::wstring& a_v, const std::wstring& a_name) { return a_v.size() > a_name.size() && a_v[a_name.size()] == L'=' && _wcsnicmp(a_v.c_str(), a_name.c_str(), a_name.size()) == 0; };
+		const auto name = a_one.substr(0, a_one.find(L'='));
+		if (const auto mine = GetEnvironmentStringsW()) {
+			for (auto p = mine; *p; p += wcslen(p) + 1) {
+				std::wstring v = p;
+				if (!name.empty() && is(v, name)) {
+					continue;
+				}
+				if (!a_folder.empty() && is(v, L"PATH")) {
+					v.insert(5, a_folder + L";");
+				}
+				all.push_back(std::move(v));
+			}
+			FreeEnvironmentStringsW(mine);
+		}
+		if (!name.empty() && a_one.find(L'=') != a_one.npos) {
+			all.push_back(a_one);
+		}
+		std::sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return _wcsicmp(a.c_str(), b.c_str()) < 0; });
+		std::wstring r;
+		for (const auto& v : all) {
+			r += v + L'\0';
+		}
+		return r + L'\0';
 	}
 
 	class Engine
@@ -241,6 +314,9 @@ namespace engine
 				a_error = "The voice engine is missing: engine\\audiocpp_server.exe.";
 				return false;
 			}
+			if (a_error = EngineProblem(a_m, a_exe.parent_path()); !a_error.empty()) {
+				return false;
+			}
 			if (!group) {
 				group = CreateJobObjectW(nullptr, nullptr);
 				JOBOBJECT_EXTENDED_LIMIT_INFORMATION l{};
@@ -251,10 +327,11 @@ namespace engine
 			auto line = L"\"" + a_exe.wstring() + L"\" --no-ui --host 127.0.0.1 --port " + std::to_wstring(port) +
 			            (a_card ? L" --backend vulkan --device " + std::to_wstring(a_card->index) + L" --threads 4" : L" --backend cpu --threads " + std::to_wstring(Threads())) +
 			            L" --model \"" + a_m.file.wstring() + L"\" --model-id voice --task clon --mode offline --family " + text::Wide(a_m.family) + L" " + text::Wide(a_m.options);
+			auto variables = Environment(text::Wide(a_m.environment), a_m.needs.empty() ? L"" : (a_exe.parent_path() / text::Wide(a_m.needs)).parent_path().wstring());
 			STARTUPINFOW si{};
 			si.cb = sizeof(si);
 			PROCESS_INFORMATION pi{};
-			if (!CreateProcessW(a_exe.c_str(), line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_SUSPENDED | BELOW_NORMAL_PRIORITY_CLASS, nullptr, a_exe.parent_path().c_str(), &si, &pi)) {
+			if (!CreateProcessW(a_exe.c_str(), line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT | BELOW_NORMAL_PRIORITY_CLASS, variables.data(), a_exe.parent_path().c_str(), &si, &pi)) {
 				a_error = "Windows could not open the voice engine (error " + std::to_string(GetLastError()) + ").";
 				return false;
 			}
@@ -290,6 +367,7 @@ namespace engine
 				a_error = "The voice lost its way in this line. Try again, or change the text a little.";
 				return {};
 			}
+			util::Rate(w, 44100);
 			util::Level(w);
 			util::Pauses(w, a_m.pauses);
 			return w;

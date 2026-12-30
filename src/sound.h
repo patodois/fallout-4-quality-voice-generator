@@ -106,6 +106,32 @@ namespace util
 		}
 	}
 
+	// Another number of samples per second: the game's own is 44,100, and some models speak at 24,000. A sinc of 32 points, enough to add nothing audible.
+	inline void Rate(Wav& a_w, std::uint32_t a_rate)
+	{
+		if (!a_w.rate || !a_rate || a_w.rate == a_rate || a_w.samples.empty()) {
+			return;
+		}
+		constexpr double PI = 3.14159265358979323846;
+		constexpr int SIDE = 16;
+		const double step = static_cast<double>(a_w.rate) / a_rate, cut = std::min(1.0, 1 / step), side = SIDE / cut;
+		const auto n = static_cast<std::ptrdiff_t>(a_w.samples.size());
+		std::vector<std::int16_t> r(static_cast<std::size_t>(std::llround(static_cast<double>(n) / step)));
+		for (std::size_t i = 0; i < r.size(); ++i) {
+			const double at = static_cast<double>(i) * step;
+			double sum = 0, weight = 0;
+			for (auto k = static_cast<std::ptrdiff_t>(std::ceil(at - side)); static_cast<double>(k) <= at + side; ++k) {
+				const double d = (static_cast<double>(k) - at) * cut, x = PI * d;
+				const double g = (std::abs(x) < 1e-9 ? 1 : std::sin(x) / x) * (0.5 + 0.5 * std::cos(PI * d / SIDE));
+				sum += g * a_w.samples[static_cast<std::size_t>(std::clamp<std::ptrdiff_t>(k, 0, n - 1))];
+				weight += g;
+			}
+			r[i] = static_cast<std::int16_t>(std::clamp(std::round(sum / weight), -32768.0, 32767.0));
+		}
+		a_w.samples = std::move(r);
+		a_w.rate = a_rate;
+	}
+
 	// The same volume in every line that is made. Only gain, limited by the peak: flattening the peaks breaks the voice.
 	inline void Level(Wav& a_w)
 	{

@@ -1,10 +1,10 @@
 # Makes the download: inside the Tools folder of Data.
 # usage: python build.py <output.zip> [<engine folder> <model.gguf>]
-#   engine folder: audio.cpp 0.9.9 for Windows, vulkan. model: audio8-tts-realistic-0.6b-q8_0.gguf. Without them, it is the version with no voice files.
+#   engine folder: audio.cpp 0.9.10-preview for Windows, vulkan. model: audio8-tts-realistic-0.6b-q8_0.gguf. Without them, it is the version with no voice files.
 import hashlib, pathlib, subprocess, sys, zipfile
 
 APPROVED = "e8a2402b50341b12316f94e78afd8b69d38010c5d3ba3878d64ca8f9ea90a930"
-VERSION = "0.9.9"
+VERSION = "0.9.10-preview"
 INSIDE = "Tools/QualityVoiceGenerator/"
 
 if len(sys.argv) not in (2, 4):
@@ -12,10 +12,9 @@ if len(sys.argv) not in (2, 4):
 here = pathlib.Path(__file__).resolve().parent
 out = pathlib.Path(sys.argv[1])
 files = {here / "build" / n: n for n in ("QualityVoiceGenerator.exe", "QualityVoiceGeneratorCli.exe")}
-for n in ("README.md", "AGENTS.md", "LICENSE", "get-voice.bat", "docs/MODELS.md", "docs/cover.jpg", "docs/window.png", "docs/first-time.png", "models/audio8-realistic/model.ini", "models/audio8-realistic/tips.txt"):
+for n in ("README.md", "AGENTS.md", "LICENSE", "get-voice.bat", "get-voxtream3.bat", "docs/MODELS.md", "docs/cover.jpg", "docs/window.png", "docs/first-time.png", "models/audio8-realistic/model.ini", "models/audio8-realistic/tips.txt", "models/voxtream3/model.ini", "models/voxtream3/tips.txt"):
     files[here / n] = n
 if len(sys.argv) == 4:
-    del files[here / "get-voice.bat"]  # everything is already in place
     engine, model = map(pathlib.Path, sys.argv[2:])
     with open(model, "rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != APPROVED:

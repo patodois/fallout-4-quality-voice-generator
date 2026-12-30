@@ -170,6 +170,32 @@ namespace
 		const auto one = engine::Request(q, "Hi", { { "a.wav", "A" } }, 7), two = engine::Request(q, "Hi", { { "a.wav", "A" }, { "b.wav", "B" } }, 7),
 			three = engine::Request(q, "Hi", { { "a.wav", "A" }, { "b.wav", "B" }, { "c.wav", "C" } }, 7);
 		Check("request with one line", one.find("\"voice_ref\":\"a.wav\",\"reference_text\":\"A\"") != std::string::npos && one.find("\"temperature\":1.80") != std::string::npos && one.find("top_p") == std::string::npos);
+		q.transcript = false;
+		q.request = "\"speaking_rate\":4";
+		const auto bare = engine::Request(q, "Hi", { { "a.wav", "A" } }, 7), both = engine::Request(q, "Hi", { { "a.wav", "A" }, { "b.wav", "B" } }, 7);
+		Check("request without the words of the game line, and with its own options", bare.find("reference_text") == std::string::npos && bare.find("\"options\":{\"speaking_rate\":4}") != std::string::npos);
+		Check("its own options together with two lines", both.find("\"options\":{\"speaking_rate\":4,\"multi_reference_cond\":") != std::string::npos);
+		Save(root / "more" / "model.ini", "name = Z more\nfile = a.gguf\nfamily = y_tts\ntranscript = no\nneeds = parts\\p.dll\nenvironment = A_B=1\nrequest.speaking_rate = 4\nrequest.normalize = true\nrequest.word = 4 of\nrequest.empty =\n");
+		Save(root / "more" / "a.gguf", "abc");
+		const auto more = [&](const std::filesystem::path& a_e) {
+			for (auto& x : engine::ReadModels(root, {}, a_e)) {
+				if (x.id == "more") {
+					return x;
+				}
+			}
+			return engine::Model{};
+		};
+		const auto e = maker::Temporary() / "engine";
+		Check("the keys of a request", more({}).request == R"("normalize":true,"speaking_rate":4,"word":"4 of")" && !more({}).transcript && more({}).environment == "A_B=1" && more({}).Ready());
+		Save(e / "model_specs" / "x_tts.json", "{}");
+		Check("an engine older than the model", more(e).problem.find("older") != std::string::npos);
+		Save(e / "model_specs" / "y_tts.json", "{}");
+		Check("a part that is missing", more(e).problem.find("p.dll") != std::string::npos);
+		Save(e / "parts" / "p.dll", "x");
+		Check("and with everything", more(e).Ready());
+		SetEnvironmentVariableW(L"A_B", L"old");
+		const auto v = engine::Environment(L"A_B=1", L"C:\\parts");
+		Check("the variables of the engine", v.find(std::wstring(L"\0A_B=1\0", 7)) != v.npos && v.find(L"A_B=old") == v.npos && text::Lower(text::Utf8(v)).find("path=c:\\parts;") != std::string::npos && v.ends_with(std::wstring(2, L'\0')));
 		Check("request with two, the main one last", two.find("b.wav") < two.find("a.wav") && two.find("multi_reference_cond") != std::string::npos);
 		Check("request with three, the others in their order", three.find("b.wav") < three.find("c.wav") && three.find("c.wav") < three.find("a.wav"));
 	}
@@ -192,6 +218,16 @@ namespace
 		util::Pauses(w, 0.35F);
 		Check("one second of pause becomes 0.45", std::abs(w.SecondsOf() - 2.45F) < 0.05F);
 		util::Gain(w);
+		util::Wav low{ 24000, std::vector<std::int16_t>(24000) };
+		for (std::size_t i = 0; i < low.samples.size(); ++i) {
+			low.samples[i] = static_cast<std::int16_t>(10000 * std::sin(static_cast<double>(i) / 24000 * 2 * 3.14159265358979 * 1000));
+		}
+		util::Rate(low, 44100);
+		double off = 0;
+		for (std::size_t i = 100; i + 100 < low.samples.size(); ++i) {
+			off = std::max(off, std::abs(low.samples[i] - 10000 * std::sin(static_cast<double>(i) / 44100 * 2 * 3.14159265358979 * 1000)));
+		}
+		Check("the same sound at the game's rate", low.rate == 44100 && low.samples.size() == 44100 && off < 30);
 		Check("full volume", *std::max_element(w.samples.begin(), w.samples.end()) > 26000);
 	}
 }

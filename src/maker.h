@@ -54,7 +54,12 @@ namespace maker
 		}
 		return mine;
 	}
-	inline std::vector<engine::Model> Models(const fs::path& a_game) { return engine::ReadModels(Program() / "models", Elsewhere(a_game)); }
+	inline std::vector<engine::Model> Models(const fs::path& a_game)
+	{
+		std::error_code ec;
+		const auto e = EngineFile(a_game);
+		return engine::ReadModels(Program() / "models", Elsewhere(a_game), fs::exists(e, ec) ? e.parent_path() : fs::path{});
+	}
 
 	// ------------------------------------------------------------ what the person chose
 	struct Settings
