@@ -8,6 +8,8 @@ Pick a character, pick a line of the game with the mood you want, write what the
 
 It reads the voices straight from the game you have installed. You only point it to the game folder. Nothing is unpacked, nothing in the game is changed, and nothing leaves your PC.
 
+[![Watch the video on YouTube](docs/video.jpg)](https://www.youtube.com/watch?v=eSuQaTBkoWs)
+
 ## Download
 
 | | Size | For whom |
