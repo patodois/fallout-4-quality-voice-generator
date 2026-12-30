@@ -13,12 +13,12 @@ Each model has its own `model.ini`. In the program: **Setup**, **Models folder**
 | `pauses` | 35 | 100 | How much of each long silence stays, in percent |
 | `recordings` | 3 | 1 | How many game lines it follows. Do not go over 3 with Audio8, or over 1 with VoXtream3 |
 | `limit` | 220 | 400 | The longest text. Past it, words get lost |
-| `request.speaking_rate` | does not have it | 0 | Syllables per second, from 2 to 6. 0 lets the model choose |
+| `request.speaking_rate` | does not have it | 4 | Syllables per second, from 2 to 6. 0 lets the model choose |
 | `request.guidance_scale` | does not have it | 2 | How strictly it follows the text and the voice together. It only works with `request.speaking_rate` at 0: with a set pace, the engine chooses this one by itself |
-| `request.acoustic_guidance_scale` | does not have it | 2 | The same, only for the sound of the voice |
-| `request.mog_guidance_scale` | does not have it | 2 | The same, only for the finest details of the sound |
+| `request.acoustic_guidance_scale` | does not have it | 3 | The same, only for the sound of the voice |
+| `request.mog_guidance_scale` | does not have it | 3 | The same, only for the finest details of the sound |
 
-What we heard and measured with VoXtream3, one change at a time from `speaking_rate` 0, in the voices of Nick, Piper and Codsworth:
+What we measured with VoXtream3, one change at a time from the **Free pace** preset, in the voices of Nick, Piper and Codsworth:
 
 | Change | Lines with a wrong word, of 9 |
 |---|---|
@@ -32,18 +32,22 @@ What we heard and measured with VoXtream3, one change at a time from `speaking_r
 
 ## Presets
 
-A preset is a ready-made set of choices. Choose it in **Setup**, below the voice model, or with `QualityVoiceGeneratorCli.exe set --preset "Steady pace"`. The program remembers one for each model.
+A preset is a ready-made set of choices. Choose it in **Setup**, below the voice model, or with `QualityVoiceGeneratorCli.exe set --preset "Free pace"`. The program remembers one for each model.
 
-| VoXtream3 | What it changes | What you get |
-|---|---|---|
-| **Standard** | Nothing | The model chooses the pace of each line. It got the most words right |
-| **Steady pace** | `speaking_rate` 4 | The same pace in every line. Our favorite by ear |
-| **Steady pace, stronger voice** | The same, and `acoustic_guidance_scale` 3 | Follows the sound of the voice more strictly |
-| **Steady pace, finer detail** | The same, and `mog_guidance_scale` 3 | Follows the finest details of the sound more strictly |
-| **Steady pace, quicker** | `speaking_rate` 5 | Less time for each line |
-| **Steady pace, slower** | `speaking_rate` 3 | More time for each line |
+| VoXtream3 | `speaking_rate` | `acoustic_guidance_scale` | `mog_guidance_scale` | What you get |
+|---|---|---|---|---|
+| **Standard** | 4 | 3 | 3 | Our favorite by ear: a steady pace, and closer to the game line |
+| **Free pace** | 0 | 2 | 2 | The model chooses the pace. The authors' own values, and the fewest wrong words |
+| **Steady pace** | 4 | 2 | 2 | Only the steady pace |
+| **Stronger voice** | 4 | 3 | 2 | Closer to the sound of the voice |
+| **Finer detail** | 4 | 2 | 3 | Closer in the finest details of the sound |
+| **Quicker** | 5 | 3 | 3 | Less time for each line |
+| **Slower** | 3 | 3 | 3 | More time for each line |
 
-With the steady pace, 22 of 24 longer lines were right, and the other two only had one extra word. If words come out wrong too often, go back to Standard.
+| Measured with Nick, Piper and Codsworth, 220 and 400 characters | Lines with a wrong word, of 12 |
+|---|---|
+| **Standard** | 1 |
+| **Free pace** | 0 |
 
 Audio8 has only **Standard**. To make one of your own, in the `model.ini` of any model:
 
@@ -82,7 +86,7 @@ What we measured with it:
 
 What we measured with it:
 
-- **Text:** up to 400 characters no word was lost or changed. At 450 and a set pace words began to get lost, and at 600 the engine closed.
+- **Text:** of 12 texts of 220 to 400 characters, one lost a small word. At 450 words began to get lost, and at 600 the engine closed.
 - **Game lines at once:** one. Its authors ask for 3 to 15 seconds.
 - **Language:** it was only tested in English here. The authors list 80.
 - **Radeon cards:** without `GGML_VK_DISABLE_F16=1`, one refused 8 of 24 recordings. `model.ini` already sets it.

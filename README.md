@@ -179,7 +179,7 @@ The **Tips** tab shows this inside the program, for the model you are using.
 | You want | Do this |
 |---|---|
 | To change models | Choose it in **Setup** |
-| A steady pace in every line, with VoXtream3 | Choose **Steady pace** in **Preset**, just below: [what each one does](docs/MODELS.md#presets) |
+| Another pace, or fewer wrong words, with VoXtream3 | Choose it in **Preset**, just below: [what each one does](docs/MODELS.md#presets) |
 | To change how much each take varies, and more | [What each setting does](docs/MODELS.md#settings) |
 | To add a model of your own | [How to add one](docs/MODELS.md#adding-a-model) |
 

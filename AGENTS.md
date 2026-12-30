@@ -58,7 +58,7 @@ With VoXtream3, give a single `--line` of 3 to 15 seconds, chosen by its mood. I
 
 ## Changing the model
 
-`QualityVoiceGeneratorCli.exe set --model <id>`, with an `id` of `models`: `audio8-realistic` or `voxtream3`. `make` and `batch` take `--model` for one time only. `--preset <name>` chooses a ready-made set of choices, such as the steady pace of VoXtream3; the command `models` lists the presets of each. The other settings are in the `model.ini` of each, explained in `docs/MODELS.md`. To add one, follow `docs/MODELS.md`: a folder, a `model.ini`, and a limit that was **measured**, never copied from the page of the model.
+`QualityVoiceGeneratorCli.exe set --model <id>`, with an `id` of `models`: `audio8-realistic` or `voxtream3`. `make` and `batch` take `--model` for one time only. `--preset <name>` chooses a ready-made set of choices, such as `"Free pace"` of VoXtream3, the one with the fewest wrong words; the command `models` lists the presets of each. The other settings are in the `model.ini` of each, explained in `docs/MODELS.md`. To add one, follow `docs/MODELS.md`: a folder, a `model.ini`, and a limit that was **measured**, never copied from the page of the model.
 
 ## Do not
 

@@ -2,9 +2,9 @@ Click one game line, said in the mood you want. This model follows only one, and
 
 The best line to follow has 3 to 15 seconds, a single mood, and no scream or effect in the middle.
 
-The model chooses the pace of each line. Want the same steady pace in all of them? Choose Steady pace in Preset, in the Setup tab.
+Every line comes out at the same steady pace. For another one, choose Quicker, Slower or Free pace in Preset, in the Setup tab.
 
-Not quite right? Press Make line again. Each time the same text comes out a little different. Now and then a take has a small extra word, so listen before you use it.
+Not quite right? Press Make line again. Each time the same text comes out a little different. Now and then a take has a small extra word, or loses one, so listen before you use it. If it happens too often, choose Free pace in Preset.
 
 For more emotion, use Audio8: it follows three game lines at once, and its voice moves more.
 
