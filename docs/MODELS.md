@@ -61,15 +61,35 @@ The name, a bar, and what changes, with commas between. Up to nine, from `preset
 |---|---|
 | Folder | `models/audio8-realistic` |
 | Model | [Audio8 TTS Realistic 0.6B](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF), by [Edge0](https://huggingface.co/Edge0/Audio8-TTS-Realistic-0.6b) |
-| File | [`audio8-tts-realistic-0.6b-q8_0.gguf`](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF/blob/main/audio8-tts-realistic-0.6b-q8_0.gguf), 1.4 GB |
-| SHA-256 | `e8a2402b50341b12316f94e78afd8b69d38010c5d3ba3878d64ca8f9ea90a930` |
+| File | [`audio8-tts-realistic-0.6b-bf16.gguf`](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF/blob/main/audio8-tts-realistic-0.6b-bf16.gguf), 1.9 GB |
+| SHA-256 | `77b1025faec0ef371d2c332f25bf1df5fae9f5c51f3b342f99cdf197e71a1394` |
 | License | Apache 2.0 |
 
-What we measured with it:
+### The smaller file
 
-- **Text:** up to 220 characters it says everything. At 320 it swallows or repeats words. At 600 the engine closes.
+| | |
+|---|---|
+| Folder | `models/audio8-realistic-small` |
+| File | [`audio8-tts-realistic-0.6b-q8_0.gguf`](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF/blob/main/audio8-tts-realistic-0.6b-q8_0.gguf), 1.4 GB: the same model, compressed to 8 bits |
+| SHA-256 | `e8a2402b50341b12316f94e78afd8b69d38010c5d3ba3878d64ca8f9ea90a930` |
+| How to get it | `get-voice-small.bat` |
+
+Measured with Nick, Piper and Codsworth on a Radeon RX 6700 XT, six texts of 101 to 219 characters:
+
+| | Audio8 | The smaller file |
+|---|---|---|
+| Lines with every word right, of 36 | 28 | 24 |
+| Time for each second of speech | 0.47 seconds | 0.40 seconds |
+| Most card memory used, whole lines | 3.1 GB | 3.4 GB |
+| Most card memory used, streaming | 1.8 GB | 1.3 GB |
+
+Half of the lines with something wrong came from one text, of 217 characters, that repeats its own words: 4 of 6 with Audio8 and 6 of 6 with the smaller file. Split a text like that.
+
+### What we measured with Audio8
+
+- **Text:** up to 220 characters it says everything, unless the text repeats itself. At 320 it swallows or repeats words. At 600 the engine closes.
 - **Game lines at once:** one to three. With five the engine runs out of memory.
-- **Emotion:** it comes from the game line. Written marks such as `[laugh]` or `(whispering)` have no effect beyond chance, and the authors do not document any.
+- **Emotion:** it comes from the game lines. Three with the same mood were our favorite by ear. Written marks such as `[laugh]` or `(whispering)` have no effect beyond chance, and the authors do not document any.
 - **Temperature:** 1.8 with `top_p` 0.95 acts more than the defaults of the engine (0.8 and 0.8).
 - **Pauses:** it stops for longer than the actors do, so the program keeps only 35% of each long silence.
 - **Language:** it was only tested in English. The authors list others.
@@ -178,4 +198,4 @@ With VoXtream3:
 | Starting `audiocpp_server.exe` | `--mode streaming`, with `GGML_VK_DISABLE_F16=1` and the eSpeak NG folder in `PATH` |
 | In the request | The same as above |
 | What comes back | The same, at 24,000 Hz |
-| First sound, on a Radeon RX 6700 XT | 0.13 seconds, against 1.25 with Audio8 measured the same way |
+| First sound, on a Radeon RX 6700 XT | 0.13 seconds, against 0.3 with Audio8. The first line that follows new recordings takes about 1 second with either |

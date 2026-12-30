@@ -14,7 +14,7 @@ It reads the voices straight from the game you have installed. You only point it
 
 | | Size | For whom |
 |---|---|---|
-| **[Full version](https://github.com/patodois/fallout-4-quality-voice-generator/releases/latest/download/QualityVoiceGenerator-Full.zip)** | 1.4 GB | Almost everyone. Everything is inside: unzip it and open the program |
+| **[Full version](https://github.com/patodois/fallout-4-quality-voice-generator/releases/latest/download/QualityVoiceGenerator-Full.zip)** | 1.9 GB | Almost everyone. Everything is inside: unzip it and open the program |
 | **[Just the tool](https://github.com/patodois/fallout-4-quality-voice-generator/releases/latest/download/QualityVoiceGenerator-JustTheTool.zip)** | 1 MB | If you want to [download the voice yourself](#installing) |
 
 You need only one. It is also [on Nexus Mods](https://www.nexusmods.com/fallout4/mods/113488). All versions are in [Releases](https://github.com/patodois/fallout-4-quality-voice-generator/releases).
@@ -29,8 +29,8 @@ You need only one. It is also [on Nexus Mods](https://www.nexusmods.com/fallout4
 | **Emotion** | More: its voice moves more | Less |
 | **Game lines it follows** | Up to 3 | 1 |
 | **Longest text** | 220 characters | 400 characters |
-| **7 seconds of speech, on a Radeon RX 6700 XT** | About 6 seconds | **1.3 seconds** |
-| **Size** | 1.4 GB | 0.9 GB |
+| **7 seconds of speech, on a Radeon RX 6700 XT** | About 3 seconds | **1.3 seconds** |
+| **Size** | 1.9 GB, or [1.4 GB in the smaller file](#the-smaller-audio8) | 0.9 GB |
 | **Commercial use** | Allowed | **Not allowed** |
 | **How to get it** | It comes in the full version | [One more download](#adding-voxtream3) |
 
@@ -40,22 +40,22 @@ You need only one. It is also [on Nexus Mods](https://www.nexusmods.com/fallout4
 |---|---|
 | **Windows** | 10 or 11, 64 bits |
 | **Fallout 4** | For PC, with its English voices. The DLCs are read too. Tested with version 1.10.163 |
-| **Free space** | 1.5 GB, for the voice engine and the recommended voice model. The second model takes 0.9 GB more |
+| **Free space** | 2 GB, for the voice engine and the recommended voice model. VoXtream3 takes 0.9 GB more, and the smaller Audio8 1.4 GB |
 | **Graphics card** | Optional. Any with Vulkan makes it quicker. Without one it runs on the processor |
 
 ### How long a line takes
 
-Times we measured with Audio8. Each line is made whole, without streaming:
+Times we measured with Audio8, in this program. Each line is made whole, without streaming:
 
 | Runs on | Length of the new line | Time to make it |
 |---|---|---|
-| Radeon RX 6700 XT | 5.2 seconds | **4.2 seconds** |
-| Radeon RX 6700 XT | 6.2 seconds | **4.9 seconds** |
-| Radeon RX 6700 XT | 7.7 seconds | **6.1 seconds** |
-| Core i5-13400F, following one game line | 0.9 seconds | **2.4 seconds** |
-| Core i5-13400F, following three game lines | 6.1 seconds | **30 seconds** |
+| Radeon RX 6700 XT | 6.0 seconds | **2.5 seconds** |
+| Radeon RX 6700 XT | 7.6 seconds | **3.5 seconds** |
+| Radeon RX 6700 XT | 10.9 seconds | **5.0 seconds** |
+| Radeon RX 6700 XT | 14.9 seconds | **6.5 seconds** |
+| Core i5-13400F | 7.8 seconds | **28 seconds**, or 21 with [the smaller file](#the-smaller-audio8) |
 
-The first line also opens the model: about 3 seconds more on the card, 6 on the processor. The times of the card come from the *Full AI Companions* mod, which uses the same model and engine, with the game open.
+The first line also opens the model: about 6 seconds more on the card, 16 on the processor.
 
 And with VoXtream3, in this program:
 
@@ -71,19 +71,20 @@ The same model and engine can also run live, inside a game. With streaming, a ch
 
 | | |
 |---|---|
-| **On a graphics card** | The line is made faster than it is spoken: 4.8 seconds of speech in **4.2 seconds** on a Radeon RX 6700 XT, with the game open |
-| **On a processor** | The first sound comes in **1.8 seconds** on a Core i5-13400F, instead of 6.6 to 9.0 |
+| **On a graphics card** | The first sound comes in **0.3 seconds** on a Radeon RX 6700 XT, and 7.8 seconds of speech are done in 3.0. The first line that follows new recordings takes 1.0 to start |
+| **Card memory** | 1.8 GB, or 1.3 GB with the smaller file |
+| **On a processor** | The first sound comes in **1.8 seconds** on a Core i5-13400F, instead of 6.6 to 9.0, with the smaller file |
 | **Already built** | Two projects of ours do it: *AI Companion Framework*, for any game, and *Full AI Companions*, for Fallout 4. Their code will be open too |
 | **In this program** | Not used. It makes files, so it waits for the whole line |
 
-Processor, following one game line:
+Processor, following one game line, with the smaller file:
 
 | Length of the line | Without streaming | With streaming: first sound | With streaming: finished |
 |---|---|---|---|
 | 2.7 seconds | 6.6 seconds | **1.8 seconds** | 7.2 seconds |
 | 3.7 seconds | 9.0 seconds | **1.8 seconds** | 9.8 seconds |
 
-The time to the first sound on the graphics card was not measured yet. [How to turn streaming on](docs/MODELS.md#streaming).
+[How to turn streaming on](docs/MODELS.md#streaming).
 
 ## Installing
 
@@ -91,7 +92,7 @@ There are [two downloads](#download), and you need only one:
 
 | Download | Size | What to do |
 |---|---|---|
-| **Full version** (on Nexus: *Full tool with voice model*) | 1.4 GB | Nothing else: everything is inside |
+| **Full version** (on Nexus: *Full tool with voice model*) | 1.9 GB | Nothing else: everything is inside |
 | **Just the tool** | 1 MB | Download the engine and the model yourself, as below |
 
 For *Just the tool*:
@@ -99,7 +100,7 @@ For *Just the tool*:
 | Download | Where to put it |
 |---|---|
 | **Engine:** `audio-v0.9.10-preview-bin-windows-x64-vulkan-portable.zip` (60 MB), from [audio.cpp 0.9.10](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.10-preview) | Unzip everything into a folder called `engine`, beside the program |
-| **Model:** [`audio8-tts-realistic-0.6b-q8_0.gguf`](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF/blob/main/audio8-tts-realistic-0.6b-q8_0.gguf) (1.4 GB) | `models\audio8-realistic` |
+| **Model:** [`audio8-tts-realistic-0.6b-bf16.gguf`](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF/blob/main/audio8-tts-realistic-0.6b-bf16.gguf) (1.9 GB) | `models\audio8-realistic` |
 
 Prefer not to do it by hand? `get-voice.bat`, in the program's folder, does both steps and checks the files.
 
@@ -112,6 +113,24 @@ With either download:
 The program is new and not signed, so Windows may say that it does not know it. If you got it from this page or from Nexus Mods, press **More info**, then **Run anyway**.
 
 ![The first screen](docs/first-time.png)
+
+### The smaller Audio8
+
+The same model in a smaller file, for whoever has little space or a slow connection.
+
+| Step | What to do |
+|---|---|
+| **1** | Close the program |
+| **2** | Open `get-voice-small.bat`, in the program's folder. It downloads 1.4 GB, checks it, and ends with `READY` |
+| **3** | Open the program and choose **Audio8 TTS Realistic 0.6B, smaller** in **Setup** |
+
+| Measured on a Radeon RX 6700 XT | Audio8 | The smaller one |
+|---|---|---|
+| **Lines with every word right, of 36** | **28** | 24 |
+| **Time for each second of speech** | 0.47 seconds | **0.40 seconds** |
+| **Most card memory used** | 3.1 GB | 3.4 GB |
+
+Do you have the file of version 1.1.1 or older? It is this one. The program finds it in the old folder, and goes on using it until you download the larger one.
 
 ### Adding VoXtream3
 
@@ -149,21 +168,21 @@ The files go to `Documents\Quality Voice Generator`, one folder per character.
 
 ## How to get the emotion you want
 
-**With Audio8, we recommend three game lines, in this order.** VoXtream3 follows only one: choose it by its mood.
+**With Audio8, we recommend three game lines with the same mood: the one you want.** VoXtream3 follows only one: choose it by its mood.
 
 | Click | Which line | What it does |
 |---|---|---|
-| **1st** | An ordinary one, in the character's everyday voice | The new line follows it most closely, so it keeps sounding like them |
-| **2nd**, with Ctrl | One with the mood you want | Brings the emotion |
-| **3rd**, with Ctrl | One with another mood | Gives the voice more life |
+| **1st** | The one that sounds most like what you want | The new line follows it most closely |
+| **2nd**, with Ctrl | Another with that same mood | Makes the mood stronger |
+| **3rd**, with Ctrl | One more with that mood | The same |
 
-We chose this by ear and by measure, with Codsworth. Then we checked the words with him and with Piper: none of 58 new lines repeated one. With four game lines at once, 3 to 7 of every 24 of his did, so the program takes three.
+We chose this by ear, with Codsworth, in five moods. In 18 new lines, with him, Piper and Nick, one had a wrong word. With four game lines at once the voice repeated words, so the program takes three.
 
 | You want | Do this |
 |---|---|
-| A sad, angry or happy line | Put a game line with that mood in second place. The mood comes from the game lines, not from the text |
+| A sad, angry or happy line | Follow three game lines with that mood. It comes from them, not from the text |
 | A whisper, a shout or a laugh | Follow only a line that whispers, shouts or laughs |
-| A voice closer to the character | Choose the ordinary line well: it is the one the voice follows most |
+| A voice closer to the character | Put the line that sounds most like them first: it is the one the voice follows most |
 | A clean result | Follow lines of 3 to 12 seconds, with a single mood |
 | A question that sounds like one | Use punctuation: "You came back?" rises at the end, "You came back." falls |
 | Another take | Press the button again. Each time comes out a little different |
@@ -172,6 +191,7 @@ We chose this by ear and by measure, with Codsworth. Then we checked the words w
 |---|---|
 | Marks such as `[laugh]`, `[whisper]` or `(angry)` | We measured ten of them: they change the voice no more than a nonsense `[banana]` |
 | More text than the limit | Words get lost. Split the text in two |
+| Long text that repeats itself, such as "If you hear three... If you hear two..." | Words get lost even under the limit. Split it too |
 | Other languages | It was only tested in English |
 
 The **Tips** tab shows this inside the program, for the model you are using.
@@ -201,7 +221,7 @@ These voices belong to the actors who recorded them and to the owner of the game
 |---|---|
 | **Which voices does it find?** | Every voice that speaks in the game and its official add-ons: 617 voices and more than 143,000 lines with all the DLCs |
 | **What is left out?** | What has no words to copy, such as barks and beeps, very short lines such as a lone "Damn!", and voices from other mods |
-| **Does it need the internet?** | No. Only `get-voice.bat` and `get-voxtream3.bat` download anything, and only when you run them |
+| **Does it need the internet?** | No. Only the files that begin with `get-` download anything, and only when you run them |
 | **Does it change my game or my saves?** | No. It only reads the game's files |
 | **The graphics card ran out of memory** | Close the game, or choose CPU |
 | **My antivirus complained** | The program is new and not signed. All of its code is here, and you can [build it yourself](docs/BUILDING.md) |

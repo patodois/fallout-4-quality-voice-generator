@@ -1,9 +1,9 @@
 # Makes the download: inside the Tools folder of Data.
 # usage: python build.py <output.zip> [<engine folder> <model.gguf>]
-#   engine folder: audio.cpp 0.9.10-preview for Windows, vulkan. model: audio8-tts-realistic-0.6b-q8_0.gguf. Without them, it is the version with no voice files.
+#   engine folder: audio.cpp 0.9.10-preview for Windows, vulkan. model: audio8-tts-realistic-0.6b-bf16.gguf. Without them, it is the version with no voice files.
 import hashlib, pathlib, subprocess, sys, zipfile
 
-APPROVED = "e8a2402b50341b12316f94e78afd8b69d38010c5d3ba3878d64ca8f9ea90a930"
+APPROVED = "77b1025faec0ef371d2c332f25bf1df5fae9f5c51f3b342f99cdf197e71a1394"
 VERSION = "0.9.10-preview"
 INSIDE = "Tools/QualityVoiceGenerator/"
 
@@ -12,7 +12,7 @@ if len(sys.argv) not in (2, 4):
 here = pathlib.Path(__file__).resolve().parent
 out = pathlib.Path(sys.argv[1])
 files = {here / "build" / n: n for n in ("QualityVoiceGenerator.exe", "QualityVoiceGeneratorCli.exe")}
-for n in ("README.md", "AGENTS.md", "LICENSE", "get-voice.bat", "get-voxtream3.bat", "docs/MODELS.md", "docs/cover.jpg", "docs/window.png", "docs/first-time.png", "models/audio8-realistic/model.ini", "models/audio8-realistic/tips.txt", "models/voxtream3/model.ini", "models/voxtream3/tips.txt"):
+for n in ("README.md", "AGENTS.md", "LICENSE", "get-voice.bat", "get-voice-small.bat", "get-voxtream3.bat", "docs/MODELS.md", "docs/cover.jpg", "docs/window.png", "docs/first-time.png", "models/audio8-realistic/model.ini", "models/audio8-realistic/tips.txt", "models/audio8-realistic-small/model.ini", "models/audio8-realistic-small/tips.txt", "models/voxtream3/model.ini", "models/voxtream3/tips.txt"):
     files[here / n] = n
 if len(sys.argv) == 4:
     engine, model = map(pathlib.Path, sys.argv[2:])
@@ -25,7 +25,7 @@ if len(sys.argv) == 4:
     for f in (engine / "audiocpp_server.exe", engine / "LICENSE", *sorted(engine.glob("*.dll")), *sorted((engine / "model_specs").glob("*.json"))):
         files[f] = "engine/" + f.relative_to(engine).as_posix()
     files[here / "voice" / "THIRD-PARTY-NOTICES.txt"] = "engine/THIRD-PARTY-NOTICES.txt"
-    files[model] = "models/audio8-realistic/audio8-tts-realistic-0.6b-q8_0.gguf"
+    files[model] = "models/audio8-realistic/audio8-tts-realistic-0.6b-bf16.gguf"
 for f in files:
     if not f.exists():
         raise SystemExit(f"missing: {f}")

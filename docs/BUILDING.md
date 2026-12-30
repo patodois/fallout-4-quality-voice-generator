@@ -18,4 +18,4 @@ A release is two files, and a person installs only one of them. It takes Python 
     python build.py "Quality Voice Generator (no voice).zip"
     python build.py "Quality Voice Generator (with voice).zip" <engine folder> <model.gguf>
 
-The engine folder is the unzipped [audio.cpp 0.9.10](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.10-preview), `audio-v0.9.10-preview-bin-windows-x64-vulkan-portable.zip`. The model is Audio8. VoXtream3 is never packed: its license is not a free one, so each person downloads it. The script refuses another version or another model, because the notices in `voice/THIRD-PARTY-NOTICES.txt` are for these.
+The engine folder is the unzipped [audio.cpp 0.9.10](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.10-preview), `audio-v0.9.10-preview-bin-windows-x64-vulkan-portable.zip`. The model is `audio8-tts-realistic-0.6b-bf16.gguf`. The smaller Audio8 is not packed, to keep one download of each kind. VoXtream3 is never packed: its license is not a free one, so each person downloads it. The script refuses another version or another model, because the notices in `voice/THIRD-PARTY-NOTICES.txt` are for these.

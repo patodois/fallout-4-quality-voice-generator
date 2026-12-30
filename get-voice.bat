@@ -1,6 +1,7 @@
 @echo off
 rem Downloads the voice engine and a voice model from their own pages, checks them, and puts each in its place.
 rem   get-voice.bat              Audio8, the recommended one
+rem   get-voice.bat small        Audio8 in a smaller file
 rem   get-voice.bat voxtream3    VoXtream3, the second one, and eSpeak NG, which it needs
 rem To use files you already have, put them in the "download" folder first, with the same names.
 setlocal
@@ -12,16 +13,27 @@ set MSI=espeak-ng.msi
 set MSI_SHA=7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9
 set MSI_URL=https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/%MSI%
 if "%~1"=="" goto audio8
+if /i "%~1"=="small" goto small
 if /i "%~1"=="voxtream3" goto voxtream3
-echo Use get-voice.bat alone, or get-voice.bat voxtream3
+echo Use get-voice.bat alone, get-voice.bat small, or get-voice.bat voxtream3
 exit /b 2
 
 :audio8
+set MODEL=audio8-tts-realistic-0.6b-bf16.gguf
+set MODEL_SHA=77b1025faec0ef371d2c332f25bf1df5fae9f5c51f3b342f99cdf197e71a1394
+set MODEL_URL=https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF/resolve/main/%MODEL%
+set PLACE=models\audio8-realistic
+set SIZE=1.9 GB
+goto start
+
+:small
 set MODEL=audio8-tts-realistic-0.6b-q8_0.gguf
 set MODEL_SHA=e8a2402b50341b12316f94e78afd8b69d38010c5d3ba3878d64ca8f9ea90a930
 set MODEL_URL=https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF/resolve/main/%MODEL%
-set PLACE=models\audio8-realistic
+set PLACE=models\audio8-realistic-small
 set SIZE=1.4 GB
+rem Until version 1.1.1 this file was in the folder of the larger one.
+if not exist %PLACE%\%MODEL% if exist models\audio8-realistic\%MODEL% move /y models\audio8-realistic\%MODEL% %PLACE%\ >nul
 goto start
 
 :voxtream3

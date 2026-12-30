@@ -10,9 +10,10 @@ Exit codes: `0` done, `1` it did not work, `2` the command is wrong, `3` somethi
 
 ## Installing
 
-1. **The program.** Unzip the download anywhere, or into `<game>\Data` to have it in `Tools\QualityVoiceGenerator`. From the source: `build.bat` (see `docs/BUILDING.md`), then copy `models`, the two `get-*.bat` files and the two programs of `build` to one folder.
-2. **The voice**, only for the version without it: run `get-voice.bat` in that folder. It downloads 60 MB from GitHub and 1.4 GB from Hugging Face, checks the SHA-256 of both, and ends with `READY`. Ask the person first: it is a large download. If the files are already on the PC, put them in a `download` folder beside it, with their original names, and it uses those.
-   **The second model, only if the person wants it:** `get-voice.bat voxtream3`, in the same folder and with the program closed. It downloads 0.9 GB from Hugging Face and 13 MB from GitHub (eSpeak NG), and replaces an engine older than 0.9.10. Tell the person first that VoXtream3 is not for commercial use, and that its authors forbid making someone's speech without their consent. `get-voxtream3.bat` is the same for a double click: it waits for a key at the end.
+1. **The program.** Unzip the download anywhere, or into `<game>\Data` to have it in `Tools\QualityVoiceGenerator`. From the source: `build.bat` (see `docs/BUILDING.md`), then copy `models`, the three `get-*.bat` files and the two programs of `build` to one folder.
+2. **The voice**, only for the version without it: run `get-voice.bat` in that folder. It downloads 60 MB from GitHub and 1.9 GB from Hugging Face, checks the SHA-256 of both, and ends with `READY`. Ask the person first: it is a large download. If the files are already on the PC, put them in a `download` folder beside it, with their original names, and it uses those.
+   **The same model in a smaller file, only if the person wants it:** `get-voice.bat small` downloads 1.4 GB, for the model `audio8-realistic-small`.
+   **The second model, only if the person wants it:** `get-voice.bat voxtream3`, in the same folder and with the program closed. It downloads 0.9 GB from Hugging Face and 13 MB from GitHub (eSpeak NG), and replaces an engine older than 0.9.10. Tell the person first that VoXtream3 is not for commercial use, and that its authors forbid making someone's speech without their consent. `get-voice-small.bat` and `get-voxtream3.bat` are the same for a double click: they wait for a key at the end.
 3. **The game.** `QualityVoiceGeneratorCli.exe set --game "C:\path\to\Fallout 4"`. Not needed when the program is inside the game's `Data`, or when Windows knows where the game is.
    The window asks for it the first time. `QualityVoiceGenerator.exe --first-time` shows that screen again, as on a PC where the game was not found.
 4. **Check.** `QualityVoiceGeneratorCli.exe check` answers `"ready":true` and exits with 0. If not, the error output says what is missing, and where it should be.
@@ -38,7 +39,7 @@ To remove it, delete the folder and `Documents\Quality Voice Generator`. Look in
     QualityVoiceGeneratorCli.exe lines --character NPCFPiper --find "sorry" --limit 10
     QualityVoiceGeneratorCli.exe make --character NPCFPiper --line 00162CF3_1 --text "Nobody was there." --out C:\work\piper.wav
 
-- **Use `batch` for more than one line.** The model is opened only once. Measured on a Core i5-13400F: 6 seconds to open it, then 2.4 seconds for a line of 0.9 following one game line, and 30 for a line of 6.1 following three.
+- **Use `batch` for more than one line.** The model is opened only once. Measured with Audio8, following three game lines: on a Core i5-13400F, about 16 seconds to open it, then 28 for a line of 7.8. On a Radeon RX 6700 XT, about 6 to open it, then 3.5 for a line of 7.6.
 - `batch` checks every row before making the first line, so a mistake costs nothing.
 - **The same text, lines and seed give the same result.** For another take, change `--seed`. The default is 7.
 - An existing file is never overwritten without `--replace`.
@@ -49,7 +50,7 @@ To remove it, delete the folder and `Documents\Quality Voice Generator`. Look in
 It decides the emotion, so it matters more than the text. `models/<id>/tips.txt` says what each model accepts. For Audio8, the recommended one:
 
 - Search `lines` for words that go with the mood, and prefer 3 to 12 seconds. You cannot hear them: go by the words, and tell the person which ones you chose.
-- **Recommended: three lines, in this order.** First an ordinary one, in the character's everyday voice: the new line follows it most closely. Then one with the mood you want. Then one with another mood. Measured with Codsworth and Piper: 58 new lines without a repeated word.
+- **Recommended: three lines with the same mood, the one you want.** The new line follows the first most closely. Chosen by ear with Codsworth, in five moods.
 - Do not raise `recordings` to four: 3 to 7 of every 24 lines repeated words.
 - Do not write marks such as `[laugh]` or `(whispering)`: measured, they do nothing.
 - Punctuation changes the way it is said. Write numbers the way they should be heard.
@@ -58,7 +59,7 @@ With VoXtream3, give a single `--line` of 3 to 15 seconds, chosen by its mood. I
 
 ## Changing the model
 
-`QualityVoiceGeneratorCli.exe set --model <id>`, with an `id` of `models`: `audio8-realistic` or `voxtream3`. `make` and `batch` take `--model` for one time only. `--preset <name>` chooses a ready-made set of choices, such as `"Free pace"` of VoXtream3, the one with the fewest wrong words; the command `models` lists the presets of each. The other settings are in the `model.ini` of each, explained in `docs/MODELS.md`. To add one, follow `docs/MODELS.md`: a folder, a `model.ini`, and a limit that was **measured**, never copied from the page of the model.
+`QualityVoiceGeneratorCli.exe set --model <id>`, with an `id` of `models`: `audio8-realistic`, `audio8-realistic-small` or `voxtream3`. `make` and `batch` take `--model` for one time only. `--preset <name>` chooses a ready-made set of choices, such as `"Free pace"` of VoXtream3, the one with the fewest wrong words; the command `models` lists the presets of each. The other settings are in the `model.ini` of each, explained in `docs/MODELS.md`. To add one, follow `docs/MODELS.md`: a folder, a `model.ini`, and a limit that was **measured**, never copied from the page of the model.
 
 ## Do not
 
@@ -82,7 +83,7 @@ With VoXtream3, give a single `--line` of 3 to 15 seconds, chosen by its mood. I
 | `src/cli.cpp` | The commands |
 | `src/tests.cpp` | The tests, with a tiny made-up game and made-up models |
 | `models/<id>/` | One voice model each: `model.ini` and `tips.txt` |
-| `get-voice.bat`, `get-voxtream3.bat` | Download and check the engine and each model |
+| `get-voice.bat`, `get-voice-small.bat`, `get-voxtream3.bat` | Download and check the engine and each model |
 | `build.py` | Makes the two downloads |
 
 ## Rules

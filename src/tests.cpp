@@ -163,6 +163,18 @@ namespace
 		Save(maker::Temporary() / "elsewhere" / "half" / "a.gguf", "0123456789");
 		m = engine::ReadModels(root, { maker::Temporary() / "elsewhere" });
 		Check("the same folder in another place", std::count_if(m.begin(), m.end(), [](const auto& x) { return x.Ready(); }) == 2);
+		std::vector<engine::Model> sizes(3);
+		sizes[0].id = "small", sizes[0].family = "x_tts";
+		sizes[1].id = "other", sizes[1].family = "y_tts";
+		sizes[2].id = "large", sizes[2].family = "x_tts", sizes[2].problem = "not here";
+		maker::Settings pick;
+		pick.model = "large";
+		Check("another size of the chosen model, while its own file is not here", pick.Choose(sizes)->id == "small");
+		Check("but not when it was asked for by name", pick.Choose(sizes, true)->id == "large");
+		sizes[2].problem.clear();
+		Check("and the chosen one as soon as it is", pick.Choose(sizes)->id == "large");
+		sizes[1].problem = "not here", pick.model = "other";
+		Check("never a different model", pick.Choose(sizes)->id == "other");
 		engine::Model q;
 		q.limit = 5;
 		Check("the limit", maker::TextProblem("12345", q).empty() && !maker::TextProblem("123456", q).empty() && !maker::TextProblem(" ... ", q).empty());

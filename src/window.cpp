@@ -278,7 +278,7 @@ namespace
 		if (n > limit) {
 			t = std::to_wstring(n - limit) + L" characters over the limit. Split it into two lines.";
 		} else if (g_chosen) {
-			t = L"Up to " + std::to_wstring(limit) + L" characters" + (g_chosen->id == "audio8-realistic" || g_chosen->id == "voxtream3" ? L": the longest text that came out whole in our tests. Past it, words get lost." : L", the limit written in the card of this model.");
+			t = L"Up to " + std::to_wstring(limit) + L" characters" + (g_chosen->id.starts_with("audio8-realistic") || g_chosen->id == "voxtream3" ? L": the longest text that came out whole in our tests. Past it, words get lost." : L", the limit written in the card of this model.");
 		}
 		Write(g_limit, t);
 		Enable(g_make, !g_busy && !g_loading && g_chosen && g_chosen->Ready() && !g_from.empty() && n && n <= limit);
@@ -288,7 +288,7 @@ namespace
 		Enable(g_run, !g_busy);
 		std::wstring note = L"Click the line of the game that sounds the way you want: the new one follows its voice and its mood.";
 		if (g_chosen && g_chosen->recordings > 2) {
-			note = L"Best: click an ordinary line first, then Ctrl+click one with the mood you want and one with another mood.";
+			note = L"Best: three lines with the mood you want. Click the closest one first, then Ctrl+click two more.";
 		} else if (g_chosen && g_chosen->recordings > 1) {
 			note += L" Ctrl+click adds one more.";
 		}
@@ -505,7 +505,8 @@ namespace
 		Write(g_out, g_settings.out.wstring());
 		std::wstring t = L"No model yet. Each one is a folder in \"models\", beside this program. See docs\\MODELS.md.";
 		if (g_chosen) {
-			t = Wide(g_chosen->Ready() ? g_chosen->note : g_chosen->problem + (g_chosen->page.empty() ? "" : g_chosen->id == "voxtream3" ? " Run get-voxtream3.bat in the folder of this program, then press Look again." : " Press Model page to get it, then Look again."));
+			const std::string get = g_chosen->id == "audio8-realistic" ? "get-voice.bat" : g_chosen->id == "audio8-realistic-small" ? "get-voice-small.bat" : g_chosen->id == "voxtream3" ? "get-voxtream3.bat" : "";
+			t = Wide(g_chosen->Ready() ? g_chosen->note : g_chosen->problem + (!get.empty() ? " Run " + get + " in the folder of this program, then press Look again." : g_chosen->page.empty() ? "" : " Press Model page to get it, then Look again."));
 			t += L" Up to " + std::to_wstring(g_chosen->limit) + L" characters a line, " + (g_chosen->recordings > 1 ? L"up to " + std::to_wstring(g_chosen->recordings) + L" game lines at once." : L"one game line at a time.");
 		}
 		std::error_code ec;
