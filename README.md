@@ -8,7 +8,14 @@ Pick a character, pick a line of the game with the mood you want, write what the
 
 It reads the voices straight from the game you have installed. You only point it to the game folder. Nothing is unpacked, nothing in the game is changed, and nothing leaves your PC.
 
-> **[Download it on Nexus Mods](https://www.nexusmods.com/fallout4/mods/113488)**, or [build it yourself](docs/BUILDING.md).
+## Download
+
+| | Size | For whom |
+|---|---|---|
+| **[Full version](https://github.com/patodois/fallout-4-quality-voice-generator/releases/latest/download/QualityVoiceGenerator-Full.zip)** | 1.4 GB | Almost everyone. Everything is inside: unzip it and open the program |
+| **[Just the tool](https://github.com/patodois/fallout-4-quality-voice-generator/releases/latest/download/QualityVoiceGenerator-JustTheTool.zip)** | 1 MB | If you want to [download the voice yourself](#installing) |
+
+You need only one. It is also [on Nexus Mods](https://www.nexusmods.com/fallout4/mods/113488). All versions are in [Releases](https://github.com/patodois/fallout-4-quality-voice-generator/releases).
 
 ![The window](docs/window.png)
 
@@ -57,12 +64,12 @@ The time to the first sound on the graphics card was not measured yet. [How to t
 
 ## Installing
 
-There are two downloads, and you need only one:
+There are [two downloads](#download), and you need only one:
 
 | Download | Size | What to do |
 |---|---|---|
-| **Full tool with voice model** | about 1.5 GB | Nothing else: everything is inside |
-| **Just the tool** | under 1 MB | Download the engine and the model yourself, as below |
+| **Full version** (on Nexus: *Full tool with voice model*) | 1.4 GB | Nothing else: everything is inside |
+| **Just the tool** | 1 MB | Download the engine and the model yourself, as below |
 
 For *Just the tool*:
 
@@ -75,9 +82,11 @@ Prefer not to do it by hand? `get-voice.bat`, in the program's folder, does both
 
 With either download:
 
-1. Install it with your mod manager and start it from there, or unzip it anywhere and open `QualityVoiceGenerator.exe`.
+1. Install it with your mod manager and start it from there, or unzip it anywhere and open `QualityVoiceGenerator.exe`, inside `Tools\QualityVoiceGenerator`.
 2. Press **Choose folder** and pick the folder that has `Fallout4.exe` inside. Often the program has already found it.
 3. When it says how many voices it found, press **Start**.
+
+The program is new and not signed, so Windows may say that it does not know it. If you got it from this page or from Nexus Mods, press **More info**, then **Run anyway**.
 
 ![The first screen](docs/first-time.png)
 
