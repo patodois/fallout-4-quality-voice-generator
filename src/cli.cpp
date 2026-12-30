@@ -149,7 +149,7 @@ namespace
 			}
 		}
 		s.UsePresets(models);
-		const auto* model = s.Choose(models, a.Has("model"));
+		const auto* model = s.Choose(models);
 		if (a.Has("preset")) {
 			const auto m = std::find_if(models.begin(), models.end(), [&](const auto& x) { return &x == model; });
 			if (m == models.end() || !m->Use(a.Of("preset"))) {

@@ -65,29 +65,10 @@ The name, a bar, and what changes, with commas between. Up to nine, from `preset
 | SHA-256 | `77b1025faec0ef371d2c332f25bf1df5fae9f5c51f3b342f99cdf197e71a1394` |
 | License | Apache 2.0 |
 
-### The smaller file
-
-| | |
-|---|---|
-| Folder | `models/audio8-realistic-small` |
-| File | [`audio8-tts-realistic-0.6b-q8_0.gguf`](https://huggingface.co/audio-cpp/Audio8-TTS-Realistic-0.6b-GGUF/blob/main/audio8-tts-realistic-0.6b-q8_0.gguf), 1.4 GB: the same model, compressed to 8 bits |
-| SHA-256 | `e8a2402b50341b12316f94e78afd8b69d38010c5d3ba3878d64ca8f9ea90a930` |
-| How to get it | `get-voice-small.bat` |
-
-Measured with Nick, Piper and Codsworth on a Radeon RX 6700 XT, six texts of 101 to 219 characters:
-
-| | Audio8 | The smaller file |
-|---|---|---|
-| Lines with every word right, of 36 | 28 | 24 |
-| Time for each second of speech | 0.47 seconds | 0.40 seconds |
-| Most card memory used, whole lines | 3.1 GB | 3.4 GB |
-| Most card memory used, streaming | 1.8 GB | 1.3 GB |
-
-Half of the lines with something wrong came from one text, of 217 characters, that repeats its own words: 4 of 6 with Audio8 and 6 of 6 with the smaller file. Split a text like that.
-
 ### What we measured with Audio8
 
-- **Text:** up to 220 characters it says everything, unless the text repeats itself. At 320 it swallows or repeats words. At 600 the engine closes.
+- **Text:** up to 220 characters it says everything, unless the text repeats itself. Of 36 lines of 101 to 219 characters, 28 had every word right, and 4 of the other 8 came from one text that repeats its own words. Split a text like that. At 320 it swallows or repeats words. At 600 the engine closes.
+- **Card memory:** 3.1 GB at most for whole lines, and 1.8 GB with streaming, on a Radeon RX 6700 XT.
 - **Game lines at once:** one to three. With five the engine runs out of memory.
 - **Emotion:** it comes from the game lines. Three with the same mood were our favorite by ear. Written marks such as `[laugh]` or `(whispering)` have no effect beyond chance, and the authors do not document any.
 - **Temperature:** 1.8 with `top_p` 0.95 acts more than the defaults of the engine (0.8 and 0.8).

@@ -12,7 +12,7 @@ if len(sys.argv) not in (2, 4):
 here = pathlib.Path(__file__).resolve().parent
 out = pathlib.Path(sys.argv[1])
 files = {here / "build" / n: n for n in ("QualityVoiceGenerator.exe", "QualityVoiceGeneratorCli.exe")}
-for n in ("README.md", "AGENTS.md", "LICENSE", "get-voice.bat", "get-voice-small.bat", "get-voxtream3.bat", "docs/MODELS.md", "docs/cover.jpg", "docs/window.png", "docs/first-time.png", "models/audio8-realistic/model.ini", "models/audio8-realistic/tips.txt", "models/audio8-realistic-small/model.ini", "models/audio8-realistic-small/tips.txt", "models/voxtream3/model.ini", "models/voxtream3/tips.txt"):
+for n in ("README.md", "AGENTS.md", "LICENSE", "get-voice.bat", "get-voxtream3.bat", "docs/MODELS.md", "docs/cover.jpg", "docs/window.png", "docs/first-time.png", "models/audio8-realistic/model.ini", "models/audio8-realistic/tips.txt", "models/voxtream3/model.ini", "models/voxtream3/tips.txt"):
     files[here / n] = n
 if len(sys.argv) == 4:
     engine, model = map(pathlib.Path, sys.argv[2:])

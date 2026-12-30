@@ -30,11 +30,10 @@ namespace maker
 	inline fs::path Temporary() { return fs::temp_directory_path() / (L"QualityVoiceGenerator-" + std::to_wstring(GetCurrentProcessId())); }
 
 	// Other places where the engine and the model may be. Mod Organizer 2 keeps each download in a folder of its own, and only shows them together
-	// inside the game's Data. The companion mod uses the same files, which are large and do not need to be downloaded again. And until version 1.1.1
-	// the smaller Audio8 was in the folder that is now of the larger one.
+	// inside the game's Data. The companion mod uses the same files, which are large and do not need to be downloaded again.
 	inline std::vector<fs::path> Elsewhere(const fs::path& a_game)
 	{
-		std::vector<fs::path> r{ Program() / "models" / "audio8-realistic", Known(FOLDERID_Documents) / "My Games" / "Fallout4" / "FullAICompanions" / "engine" };
+		std::vector<fs::path> r{ Known(FOLDERID_Documents) / "My Games" / "Fallout4" / "FullAICompanions" / "engine" };
 		if (!a_game.empty()) {
 			r.push_back(a_game / "Data" / "Tools" / "QualityVoiceGenerator" / "engine");
 			r.push_back(a_game / "Data" / "Tools" / "QualityVoiceGenerator" / "models");
@@ -134,14 +133,12 @@ namespace maker
 				}
 			}
 		}
-		// The chosen model; if it is gone, the first that is ready. If its file is not here but another size of the same model is, that one,
-		// unless a_exact: whoever updates only the program goes on with the file they have.
-		const engine::Model* Choose(const std::vector<engine::Model>& a_all, bool a_exact = false) const
+		// The chosen model; if it is gone, the first that is ready.
+		const engine::Model* Choose(const std::vector<engine::Model>& a_all) const
 		{
 			for (const auto& m : a_all) {
 				if (m.id == model) {
-					const auto same = std::find_if(a_all.begin(), a_all.end(), [&](const auto& x) { return x.Ready() && x.family == m.family; });
-					return a_exact || m.Ready() || same == a_all.end() ? &m : &*same;
+					return &m;
 				}
 			}
 			return a_all.empty() ? nullptr : &a_all.front();

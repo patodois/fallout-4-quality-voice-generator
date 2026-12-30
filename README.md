@@ -30,7 +30,7 @@ You need only one. It is also [on Nexus Mods](https://www.nexusmods.com/fallout4
 | **Game lines it follows** | Up to 3 | 1 |
 | **Longest text** | 220 characters | 400 characters |
 | **7 seconds of speech, on a Radeon RX 6700 XT** | About 3 seconds | **1.3 seconds** |
-| **Size** | 1.9 GB, or [1.4 GB in the smaller file](#the-smaller-audio8) | 0.9 GB |
+| **Size** | 1.9 GB | 0.9 GB |
 | **Commercial use** | Allowed | **Not allowed** |
 | **How to get it** | It comes in the full version | [One more download](#adding-voxtream3) |
 
@@ -40,7 +40,7 @@ You need only one. It is also [on Nexus Mods](https://www.nexusmods.com/fallout4
 |---|---|
 | **Windows** | 10 or 11, 64 bits |
 | **Fallout 4** | For PC, with its English voices. The DLCs are read too. Tested with version 1.10.163 |
-| **Free space** | 2 GB, for the voice engine and the recommended voice model. VoXtream3 takes 0.9 GB more, and the smaller Audio8 1.4 GB |
+| **Free space** | 2 GB, for the voice engine and the recommended voice model. VoXtream3 takes 0.9 GB more |
 | **Graphics card** | Optional. Any with Vulkan makes it quicker. Without one it runs on the processor |
 
 ### How long a line takes
@@ -53,7 +53,7 @@ Times we measured with Audio8, in this program. Each line is made whole, without
 | Radeon RX 6700 XT | 7.6 seconds | **3.5 seconds** |
 | Radeon RX 6700 XT | 10.9 seconds | **5.0 seconds** |
 | Radeon RX 6700 XT | 14.9 seconds | **6.5 seconds** |
-| Core i5-13400F | 7.8 seconds | **28 seconds**, or 21 with [the smaller file](#the-smaller-audio8) |
+| Core i5-13400F | 7.8 seconds | **28 seconds** |
 
 The first line also opens the model: about 6 seconds more on the card, 16 on the processor.
 
@@ -72,17 +72,17 @@ The same model and engine can also run live, inside a game. With streaming, a ch
 | | |
 |---|---|
 | **On a graphics card** | The first sound comes in **0.3 seconds** on a Radeon RX 6700 XT, and 7.8 seconds of speech are done in 3.0. The first line that follows new recordings takes 1.0 to start |
-| **Card memory** | 1.8 GB, or 1.3 GB with the smaller file |
-| **On a processor** | The first sound comes in **1.8 seconds** on a Core i5-13400F, instead of 6.6 to 9.0, with the smaller file |
-| **Already built** | Two projects of ours do it: *AI Companion Framework*, for any game, and *Full AI Companions*, for Fallout 4. Their code will be open too |
+| **Card memory** | 1.8 GB |
+| **On a processor** | The first sound comes in about **2.3 seconds** on a Core i5-13400F, instead of 12.1 to 21.1 |
+| **Already built** | Two projects of ours do it: [AI Companion Framework](https://github.com/patodois/ai-companion-framework), for any game, and [Full AI Companions](https://github.com/patodois/fallout-4-full-ai-companions), for Fallout 4. Their code is open |
 | **In this program** | Not used. It makes files, so it waits for the whole line |
 
-Processor, following one game line, with the smaller file:
+Processor, following one game line that it already used once:
 
 | Length of the line | Without streaming | With streaming: first sound | With streaming: finished |
 |---|---|---|---|
-| 2.7 seconds | 6.6 seconds | **1.8 seconds** | 7.2 seconds |
-| 3.7 seconds | 9.0 seconds | **1.8 seconds** | 9.8 seconds |
+| 4.4 seconds | 12.1 seconds | **2.2 seconds** | 13.4 seconds |
+| 7.7 seconds | 21.1 seconds | **2.3 seconds** | 23.6 seconds |
 
 [How to turn streaming on](docs/MODELS.md#streaming).
 
@@ -113,24 +113,6 @@ With either download:
 The program is new and not signed, so Windows may say that it does not know it. If you got it from this page or from Nexus Mods, press **More info**, then **Run anyway**.
 
 ![The first screen](docs/first-time.png)
-
-### The smaller Audio8
-
-The same model in a smaller file, for whoever has little space or a slow connection.
-
-| Step | What to do |
-|---|---|
-| **1** | Close the program |
-| **2** | Open `get-voice-small.bat`, in the program's folder. It downloads 1.4 GB, checks it, and ends with `READY` |
-| **3** | Open the program and choose **Audio8 TTS Realistic 0.6B, smaller** in **Setup** |
-
-| Measured on a Radeon RX 6700 XT | Audio8 | The smaller one |
-|---|---|---|
-| **Lines with every word right, of 36** | **28** | 24 |
-| **Time for each second of speech** | 0.47 seconds | **0.40 seconds** |
-| **Most card memory used** | 3.1 GB | 3.4 GB |
-
-Do you have the file of version 1.1.1 or older? It is this one. The program finds it in the old folder, and goes on using it until you download the larger one.
 
 ### Adding VoXtream3
 

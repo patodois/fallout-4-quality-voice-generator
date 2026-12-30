@@ -12,8 +12,7 @@ Exit codes: `0` done, `1` it did not work, `2` the command is wrong, `3` somethi
 
 1. **The program.** Unzip the download anywhere, or into `<game>\Data` to have it in `Tools\QualityVoiceGenerator`. From the source: `build.bat` (see `docs/BUILDING.md`), then copy `models`, the three `get-*.bat` files and the two programs of `build` to one folder.
 2. **The voice**, only for the version without it: run `get-voice.bat` in that folder. It downloads 60 MB from GitHub and 1.9 GB from Hugging Face, checks the SHA-256 of both, and ends with `READY`. Ask the person first: it is a large download. If the files are already on the PC, put them in a `download` folder beside it, with their original names, and it uses those.
-   **The same model in a smaller file, only if the person wants it:** `get-voice.bat small` downloads 1.4 GB, for the model `audio8-realistic-small`.
-   **The second model, only if the person wants it:** `get-voice.bat voxtream3`, in the same folder and with the program closed. It downloads 0.9 GB from Hugging Face and 13 MB from GitHub (eSpeak NG), and replaces an engine older than 0.9.10. Tell the person first that VoXtream3 is not for commercial use, and that its authors forbid making someone's speech without their consent. `get-voice-small.bat` and `get-voxtream3.bat` are the same for a double click: they wait for a key at the end.
+   **The second model, only if the person wants it:** `get-voice.bat voxtream3`, in the same folder and with the program closed. It downloads 0.9 GB from Hugging Face and 13 MB from GitHub (eSpeak NG), and replaces an engine older than 0.9.10. Tell the person first that VoXtream3 is not for commercial use, and that its authors forbid making someone's speech without their consent. `get-voxtream3.bat` is the same for a double click: it waits for a key at the end.
 3. **The game.** `QualityVoiceGeneratorCli.exe set --game "C:\path\to\Fallout 4"`. Not needed when the program is inside the game's `Data`, or when Windows knows where the game is.
    The window asks for it the first time. `QualityVoiceGenerator.exe --first-time` shows that screen again, as on a PC where the game was not found.
 4. **Check.** `QualityVoiceGeneratorCli.exe check` answers `"ready":true` and exits with 0. If not, the error output says what is missing, and where it should be.
@@ -59,7 +58,7 @@ With VoXtream3, give a single `--line` of 3 to 15 seconds, chosen by its mood. I
 
 ## Changing the model
 
-`QualityVoiceGeneratorCli.exe set --model <id>`, with an `id` of `models`: `audio8-realistic`, `audio8-realistic-small` or `voxtream3`. `make` and `batch` take `--model` for one time only. `--preset <name>` chooses a ready-made set of choices, such as `"Free pace"` of VoXtream3, the one with the fewest wrong words; the command `models` lists the presets of each. The other settings are in the `model.ini` of each, explained in `docs/MODELS.md`. To add one, follow `docs/MODELS.md`: a folder, a `model.ini`, and a limit that was **measured**, never copied from the page of the model.
+`QualityVoiceGeneratorCli.exe set --model <id>`, with an `id` of `models`: `audio8-realistic` or `voxtream3`. `make` and `batch` take `--model` for one time only. `--preset <name>` chooses a ready-made set of choices, such as `"Free pace"` of VoXtream3, the one with the fewest wrong words; the command `models` lists the presets of each. The other settings are in the `model.ini` of each, explained in `docs/MODELS.md`. To add one, follow `docs/MODELS.md`: a folder, a `model.ini`, and a limit that was **measured**, never copied from the page of the model.
 
 ## Do not
 
@@ -83,7 +82,7 @@ With VoXtream3, give a single `--line` of 3 to 15 seconds, chosen by its mood. I
 | `src/cli.cpp` | The commands |
 | `src/tests.cpp` | The tests, with a tiny made-up game and made-up models |
 | `models/<id>/` | One voice model each: `model.ini` and `tips.txt` |
-| `get-voice.bat`, `get-voice-small.bat`, `get-voxtream3.bat` | Download and check the engine and each model |
+| `get-voice.bat`, `get-voxtream3.bat` | Download and check the engine and each model |
 | `build.py` | Makes the two downloads |
 
 ## Rules
