@@ -13,12 +13,12 @@ Each model has its own `model.ini`. In the program: **Setup**, **Models folder**
 | `pauses` | 35 | 100 | How much of each long silence stays, in percent |
 | `recordings` | 3 | 1 | How many game lines it follows. Do not go over 3 with Audio8, or over 1 with VoXtream3 |
 | `limit` | 220 | 400 | The longest text. Past it, words get lost |
-| `request.speaking_rate` | does not have it | 4 | Syllables per second. 3 is slower, 5 is quicker, 0 lets the model choose |
-| `request.guidance_scale` | does not have it | 2 | How strictly it follows the text and the voice together |
+| `request.speaking_rate` | does not have it | 4 | Syllables per second, from 2 to 6. 3 is slower, 5 is quicker, 0 lets the model choose |
+| `request.guidance_scale` | does not have it | 2 | How strictly it follows the text and the voice together. It only works with `request.speaking_rate` at 0: with a set pace, the engine chooses this one by itself |
 | `request.acoustic_guidance_scale` | does not have it | 2 | The same, only for the sound of the voice |
 | `request.mog_guidance_scale` | does not have it | 2 | The same, only for the finest details of the sound |
 
-What we heard and measured with VoXtream3, one change at a time, in the voices of Nick, Piper and Codsworth:
+What we heard and measured with VoXtream3, one change at a time from `speaking_rate` 0, in the voices of Nick, Piper and Codsworth:
 
 | Change | Lines with a wrong word, of 9 |
 |---|---|
