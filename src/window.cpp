@@ -28,7 +28,7 @@ namespace
 		GAME_CHOOSE = 301, MODEL_LIST, MODEL_FOLDER, MODEL_PAGE, MODEL_AGAIN, OUT_CHOOSE, OUT_OPEN, START
 	};
 	constexpr UINT WM_LOADED = WM_APP + 1, WM_MADE = WM_APP + 2;
-	constexpr int WIDE = 940, TALL = 800;
+	constexpr int WIDE = 940, TALL = 760;
 
 	// The green of the game's menus, softer: here there is much more to read. Everything else comes from it.
 	constexpr COLORREF Shade(int a_p) { return RGB(84 * a_p / 100, 186 * a_p / 100, 92 * a_p / 100); }
@@ -697,14 +697,6 @@ namespace
 			Fill(a_dc, { 0, y - P(2), P(32), y }, TEXTS);
 			Fill(a_dc, { last.right, y - P(2), r.right, y }, TEXTS);
 		}
-		RECT t{ P(12), r.bottom - P(38), r.right - P(12), r.bottom - P(10) };
-		InflateRect(&t, -P(20), 0);
-		SetBkMode(a_dc, TRANSPARENT);
-		SetTextColor(a_dc, RGB(168, 178, 168));
-		SelectObject(a_dc, g_font);
-		std::wstring model = g_here == kWelcome ? L"" : g_chosen ? L"Model: " + Wide(g_chosen->name) : L"No model";
-		DrawTextW(a_dc, model.c_str(), -1, &t, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
-		DrawTextW(a_dc, L"Everything stays on this PC", -1, &t, DT_SINGLELINE | DT_VCENTER | DT_RIGHT | DT_NOPREFIX);
 	}
 
 	LRESULT CALLBACK Window(HWND a_w, UINT a_m, WPARAM a_wp, LPARAM a_lp)
