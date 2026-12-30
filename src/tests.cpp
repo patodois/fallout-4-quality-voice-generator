@@ -167,9 +167,11 @@ namespace
 		q.limit = 5;
 		Check("the limit", maker::TextProblem("12345", q).empty() && !maker::TextProblem("123456", q).empty() && !maker::TextProblem(" ... ", q).empty());
 		q.temperature = 1.8;
-		const auto one = engine::Request(q, "Hi", { { "a.wav", "A" } }, 7), two = engine::Request(q, "Hi", { { "a.wav", "A" }, { "b.wav", "B" } }, 7);
+		const auto one = engine::Request(q, "Hi", { { "a.wav", "A" } }, 7), two = engine::Request(q, "Hi", { { "a.wav", "A" }, { "b.wav", "B" } }, 7),
+			three = engine::Request(q, "Hi", { { "a.wav", "A" }, { "b.wav", "B" }, { "c.wav", "C" } }, 7);
 		Check("request with one line", one.find("\"voice_ref\":\"a.wav\",\"reference_text\":\"A\"") != std::string::npos && one.find("\"temperature\":1.80") != std::string::npos && one.find("top_p") == std::string::npos);
 		Check("request with two, the main one last", two.find("b.wav") < two.find("a.wav") && two.find("multi_reference_cond") != std::string::npos);
+		Check("request with three, the others in their order", three.find("b.wav") < three.find("c.wav") && three.find("c.wav") < three.find("a.wav"));
 	}
 	void Cards()
 	{

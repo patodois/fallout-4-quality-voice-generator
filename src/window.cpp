@@ -151,6 +151,9 @@ namespace
 		} else if (a_d.CtlID == LINE_LIST && a_d.itemID < g_lineShown.size()) {
 			const auto* l = g_lineShown[a_d.itemID];
 			left = Wide(l->says);
+			if (const auto i = std::find(g_from.begin(), g_from.end(), l); i != g_from.end() && g_from.size() > 1) {
+				left = std::to_wstring(i - g_from.begin() + 1) + L".  " + left;  // the order matters: the voice follows the first one most
+			}
 			wchar_t t[16]{};
 			swprintf_s(t, L"%.1f s", l->seconds);
 			right = t;
@@ -258,6 +261,12 @@ namespace
 	std::string Says() { return text::Tidy(Utf8(TextOf(g_say))); }
 
 	// The counter, the limit and which buttons can be pressed.
+	// The line just clicked, if it is one of the chosen: the one to hear and to read whole.
+	const game::Line* Current()
+	{
+		const auto i = static_cast<std::size_t>(SendMessageW(g_line, LB_GETCARETINDEX, 0, 0));
+		return i < g_lineShown.size() && std::find(g_from.begin(), g_from.end(), g_lineShown[i]) != g_from.end() ? g_lineShown[i] : g_from.front();
+	}
 	void Refresh()
 	{
 		const auto n = text::Letters(Says());
@@ -276,11 +285,13 @@ namespace
 		Enable(g_play, !g_busy && !g_last.empty() && fs::exists(g_last, ec));
 		Enable(g_run, !g_busy);
 		std::wstring note = L"Click the line of the game that sounds the way you want: the new one follows its voice and its mood.";
-		if (g_chosen && g_chosen->recordings > 1) {
-			note += L" Ctrl+click adds up to " + std::to_wstring(g_chosen->recordings - 1) + L" more, for a closer voice.";
+		if (g_chosen && g_chosen->recordings > 2) {
+			note = L"Best: click an ordinary line first, then Ctrl+click one with the mood you want and one with another mood.";
+		} else if (g_chosen && g_chosen->recordings > 1) {
+			note += L" Ctrl+click adds one more.";
 		}
 		if (!g_from.empty()) {
-			note = L"\x201C" + Wide(g_from[0]->says) + L"\x201D";
+			note = L"\x201C" + Wide(Current()->says) + L"\x201D";
 			if (g_from.size() > 1) {
 				note += L"  + " + std::to_wstring(g_from.size() - 1) + L" more";
 			}
@@ -299,22 +310,34 @@ namespace
 		}
 		return Wide(a_v.label);
 	}
+	// The chosen lines stay when the search changes, at the top of the list: each mood needs its own search.
 	void ShowLines()
 	{
-		g_from.clear();
+		const auto suits = [](const game::Line& l) { return l.seconds >= g_chosen->shortest && l.seconds <= g_chosen->longest; };
+		std::erase_if(g_from, [&](const auto* l) { return !g_voice || !g_chosen || !suits(*l); });
+		if (g_chosen && g_from.size() > static_cast<std::size_t>(g_chosen->recordings)) {
+			g_from.resize(static_cast<std::size_t>(g_chosen->recordings));
+		}
 		g_lineShown.clear();
 		const auto find = text::Lower(text::Tidy(Utf8(TextOf(g_lineFind))));
 		SendMessageW(g_line, WM_SETREDRAW, FALSE, 0);
 		SendMessageW(g_line, LB_RESETCONTENT, 0, 0);
 		if (g_voice && g_chosen) {
 			SendMessageW(g_line, LB_INITSTORAGE, g_voice->lines.size(), static_cast<LPARAM>(g_voice->lines.size() * 200));
-			for (std::size_t i = 0; i < g_voice->lines.size(); ++i) {
-				const auto& l = g_voice->lines[i];
-				if (l.seconds >= g_chosen->shortest && l.seconds <= g_chosen->longest && (find.empty() || text::Lower(l.says).find(find) != std::string::npos)) {
-					g_lineShown.push_back(&l);
-					SendMessageW(g_line, LB_ADDSTRING, 0, reinterpret_cast<LPARAM>(Wide(l.says).c_str()));
+			const auto add = [](const game::Line& l) {
+				g_lineShown.push_back(&l);
+				SendMessageW(g_line, LB_ADDSTRING, 0, reinterpret_cast<LPARAM>(Wide(l.says).c_str()));
+			};
+			for (const auto* l : g_from) {
+				add(*l);
+				SendMessageW(g_line, LB_SETSEL, TRUE, static_cast<LPARAM>(g_lineShown.size() - 1));
+			}
+			for (const auto& l : g_voice->lines) {
+				if (std::find(g_from.begin(), g_from.end(), &l) == g_from.end() && suits(l) && (find.empty() || text::Lower(l.says).find(find) != std::string::npos)) {
+					add(l);
 				}
 			}
+			SendMessageW(g_line, LB_SETTOPINDEX, 0, 0);
 		}
 		SendMessageW(g_line, WM_SETREDRAW, TRUE, 0);
 		InvalidateRect(g_line, nullptr, TRUE);
@@ -348,6 +371,7 @@ namespace
 				l.seconds = l.seconds < 0 ? game::Seconds(l.file) : l.seconds;
 			}
 			g_voice = v;
+			g_from.clear();
 			State(L"");
 			SetWindowTextW(g_lineFind, L"");
 			ShowLines();
@@ -370,12 +394,19 @@ namespace
 			}
 		}
 		const auto most = static_cast<std::size_t>(g_chosen ? g_chosen->recordings : 1);
-		if (g_from.size() > most) {  // one too many: only the one just clicked stays
+		if (g_from.size() > most) {  // one too many: the one just clicked takes the place of the last
 			const auto* l = g_lineShown[static_cast<std::size_t>(std::clamp(caret, 0, static_cast<int>(g_lineShown.size()) - 1))];
-			SendMessageW(g_line, LB_SETSEL, FALSE, -1);
-			SendMessageW(g_line, LB_SETSEL, TRUE, caret);
-			g_from = { l };
+			g_from.resize(most);
+			if (std::find(g_from.begin(), g_from.end(), l) == g_from.end()) {
+				g_from.back() = l;
+			}
+			for (std::size_t i = 0; i < g_lineShown.size(); ++i) {
+				if (const bool stays = std::find(g_from.begin(), g_from.end(), g_lineShown[i]) != g_from.end(); stays != (SendMessageW(g_line, LB_GETSEL, i, 0) > 0)) {
+					SendMessageW(g_line, LB_SETSEL, stays, static_cast<LPARAM>(i));
+				}
+			}
 		}
+		InvalidateRect(g_line, nullptr, FALSE);  // the numbers of the order
 		Refresh();
 	}
 
@@ -393,7 +424,7 @@ namespace
 		fs::create_directories(maker::Temporary(), ec);
 		PlaySoundW(nullptr, nullptr, 0);
 		const auto p = maker::Temporary() / "game.wav";
-		if (!g_from.empty() && util::SaveWav(p, maker::Original(*g_from[0]))) {
+		if (!g_from.empty() && util::SaveWav(p, maker::Original(*Current()))) {
 			PlayFile(p);
 		}
 	}
@@ -899,7 +930,7 @@ int WINAPI wWinMain(HINSTANCE a_i, HINSTANCE, PWSTR a_said, int)
 	};
 	constexpr int A = 32, W = WIDE - 64, AL = 300, B = A + AL + 20, BL = W - AL - 20;
 	title(L"1. Who speaks", A, 76, AL);
-	title(L"2. A game line with the right mood", B, 76, BL);
+	title(L"2. The game lines to follow", B, 76, BL);
 	g_whoFind = field(L"Search: Piper, Codsworth...", ES_AUTOHSCROLL, A, 110, AL, 36, WHO_FIND);
 	g_who = put(L"LISTBOX", L"", LIST, A + 1, 155, AL - 2, 248, WHO_LIST, g_font);
 	g_lineFind = field(L"Search the words of a line", ES_AUTOHSCROLL, B, 110, BL, 36, LINE_FIND);

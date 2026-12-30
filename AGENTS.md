@@ -28,7 +28,7 @@ To remove it, delete the folder and `Documents\Quality Voice Generator`. Look in
 | `characters [--find <text>]` | Who can speak. `character` is the name to use in the other commands |
 | `lines --character <name> [--find <text>] [--limit <n>]` | The game's lines of that character, with their words and length |
 | `original --character <name> --line <id> --out <file.wav>` | A recording of the game, as a WAV, to listen to |
-| `make --character <name> --line <id> [--line <id>] --text <text> [--out <file.wav>]` | Makes a line. The first `--line` is the one the voice follows |
+| `make --character <name> --line <id> [--line <id>] --text <text> [--out <file.wav>]` | Makes a line. The first `--line` is the one the voice follows most closely |
 | `batch --file <list.tsv>` | Many at once: character, line, text and output file, separated by tabs. Several lines in the second column are separated by spaces |
 
 `make` and `batch` also take `--model`, `--run`, `--seed <number>` and `--replace`. Every command takes `--game`.
@@ -48,7 +48,8 @@ To remove it, delete the folder and `Documents\Quality Voice Generator`. Look in
 It decides the emotion, so it matters more than the text. `models/<id>/tips.txt` says what each model accepts. For the one that comes with the program:
 
 - Search `lines` for words that go with the mood, and prefer 3 to 12 seconds. You cannot hear them: go by the words, and tell the person which ones you chose.
-- Give up to three lines of the same mood. Do not mix moods.
+- **Recommended: three lines, in this order.** First an ordinary one, in the character's everyday voice: the new line follows it most closely. Then one with the mood you want. Then one with another mood. Measured with Codsworth and Piper: 58 new lines without a repeated word.
+- Do not raise `recordings` to four: 3 to 7 of every 24 lines repeated words.
 - Do not write marks such as `[laugh]` or `(whispering)`: measured, they do nothing.
 - Punctuation changes the way it is said. Write numbers the way they should be heard.
 

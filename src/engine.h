@@ -201,10 +201,11 @@ namespace engine
 		auto b = "{\"model\":\"voice\",\"input\":" + text::Quotes(a_text) + ",\"response_format\":\"wav\",\"seed\":" + std::to_string(a_seed);
 		const auto path = [](const Recording& r) { return text::Quotes(text::Utf8(r.wav.wstring())); };
 		if (a_from.size() > 1) {
-			// The main one last: it is the one the model follows most closely.
+			// The main one last: it is the one the model follows most closely. The others go before it in the order they were chosen.
 			std::string l;
-			for (std::size_t i = a_from.size(); i--;) {
-				l += (l.empty() ? "[" : ",") + ("{\"audio\":" + path(a_from[i])) + ",\"text\":" + text::Quotes(a_from[i].says) + "}";
+			for (std::size_t i = 1; i <= a_from.size(); ++i) {
+				const auto& r = a_from[i % a_from.size()];
+				l += (l.empty() ? "[" : ",") + ("{\"audio\":" + path(r)) + ",\"text\":" + text::Quotes(r.says) + "}";
 			}
 			b += ",\"options\":{\"multi_reference_cond\":" + text::Quotes(l + "]") + "}";
 		} else {

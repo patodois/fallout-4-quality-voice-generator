@@ -1,6 +1,10 @@
-Emotion comes from the game line, not from the text. The voice copies the mood, pace and loudness of the line you pick: a sad one makes a sad line, a shout makes a shout. Search for words that go with the mood, such as "sorry", "damn" or "thank", and hear the original first.
+Emotion comes from the game lines, not from the text. The voice copies the mood, pace and loudness of the lines you pick: a sad one makes a sad line, a shout makes a shout. Search for words that go with the mood, such as "sorry", "damn" or "thank", and hear the original first.
 
-Three lines are better than one. Click the one with the right mood, then Ctrl+click two more of the same mood. The voice comes closer to the character. The first one you click leads.
+Recommended: three lines, in this order.
+1. Click an ordinary line, said in the character's everyday voice. The new line follows it most closely, so it keeps sounding like them.
+2. Ctrl+click a line with the mood you want.
+3. Ctrl+click a line with another mood. It gives the voice more life.
+We chose this by ear and by measure. With four lines at once, the voice repeated words now and then.
 
 The best lines to follow have 3 to 12 seconds, only one mood, and no scream or effect in the middle.
 

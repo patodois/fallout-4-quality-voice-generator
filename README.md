@@ -95,7 +95,7 @@ The program is new and not signed, so Windows may say that it does not know it. 
 | Step | What to do |
 |---|---|
 | **1. Who speaks** | Type a name, such as *Piper* |
-| **2. A game line with the right mood** | Search for a word, click a line and press **Hear the original**. Ctrl+click adds up to two more, for a closer voice |
+| **2. The game lines to follow** | Search for a word, click a line and press **Hear the original**. Ctrl+click adds up to two more, and they stay while you search for the next one. [Which ones to pick](#how-to-get-the-emotion-you-want) |
 | **3. What they say** | Write the new line, up to **220 characters** |
 | **Make line** | Choose your graphics card or the processor beside the button, and press it |
 
@@ -103,11 +103,21 @@ The files go to `Documents\Quality Voice Generator`, one folder per character.
 
 ## How to get the emotion you want
 
+**Recommended: three game lines, in this order.**
+
+| Click | Which line | What it does |
+|---|---|---|
+| **1st** | An ordinary one, in the character's everyday voice | The new line follows it most closely, so it keeps sounding like them |
+| **2nd**, with Ctrl | One with the mood you want | Brings the emotion |
+| **3rd**, with Ctrl | One with another mood | Gives the voice more life |
+
+We chose this by ear and by measure, with Codsworth. Then we checked the words with him and with Piper: none of 58 new lines repeated one. With four game lines at once, 3 to 7 of every 24 of his did, so the program takes three.
+
 | You want | Do this |
 |---|---|
-| A sad, angry or happy line | Follow a game line with that mood. The mood comes from it, not from the text |
-| A whisper, a shout or a laugh | Follow a line that whispers, shouts or laughs |
-| A voice closer to the character | Follow three lines of the same mood. The first one you click leads |
+| A sad, angry or happy line | Put a game line with that mood in second place. The mood comes from the game lines, not from the text |
+| A whisper, a shout or a laugh | Follow only a line that whispers, shouts or laughs |
+| A voice closer to the character | Choose the ordinary line well: it is the one the voice follows most |
 | A clean result | Follow lines of 3 to 12 seconds, with a single mood |
 | A question that sounds like one | Use punctuation: "You came back?" rises at the end, "You came back." falls |
 | Another take | Press the button again. Each time comes out a little different |
